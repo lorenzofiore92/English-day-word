@@ -2,117 +2,221 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#b85c00">
 <title>Le mie parole</title>
-<meta name="claude:search" content="Un quaderno personale di inglese con le parole del giorno, un archivio raggruppato per tipo e contesto, la possibilità di chiedere nuove parole e quiz settimanali e mensili. Ricorda un vocabolario o un quaderno di flashcard.">
+<meta name="claude:search" content="Un quaderno personale di inglese con le parole del giorno, un archivio filtrabile per giorno, tipo, contesto e ordine alfabetico, la possibilità di chiedere nuove parole e quiz settimanali e mensili.">
 <style>
-:root{--bg:#faf7f2;--card:#ffffff;--ink:#23190f;--mute:#7a6a58;--acc:#b85c00;--line:#e7dccd;--ok:#2f7a3e;--bad:#b3261e}
-@media (prefers-color-scheme:dark){:root{--bg:#1d1812;--card:#2a221a;--ink:#f3e9dc;--mute:#b9a88f;--acc:#ffb070;--line:#3d3226;--ok:#7fd08f;--bad:#ff8a80}}
+:root{--bg:#faf7f2;--card:#fff;--ink:#23190f;--mute:#7a6a58;--acc:#b85c00;--acc-soft:#f6e6d4;--line:#e7dccd;--ok:#2f7a3e;--ok-soft:#dff0e2;--bad:#b3261e;--bad-soft:rgba(179,38,30,.1);--r:16px}
+@media (prefers-color-scheme:dark){:root{--bg:#1d1812;--card:#2a221a;--ink:#f3e9dc;--mute:#b9a88f;--acc:#ffb070;--acc-soft:#3b2c1d;--line:#3d3226;--ok:#7fd08f;--ok-soft:#1f3326;--bad:#ff8a80;--bad-soft:rgba(255,138,128,.14)}}
 *{box-sizing:border-box}
-body{margin:0;font:16px/1.45 system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink)}
-main{max-width:720px;margin:0 auto;padding:20px}
-h1{font-size:26px;margin:0 0 4px}
-h2{font-size:18px;margin:22px 0 8px}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0}
-.btn,.tabs button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:10px;cursor:pointer;text-decoration:none;display:inline-block}
-.tabs button[aria-selected=true],.btn.primary{background:var(--acc);color:#fff;border-color:var(--acc)}
-.btn:disabled{opacity:.5;cursor:default}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:10px 0}
-form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-label{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:4px}
-input,select,textarea{font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
-.full{grid-column:1/-1}
-.word{font-size:20px;font-weight:600;margin:6px 0}
+body{margin:0;font:16px/1.45 system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 18px 10px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px;border-bottom:1px solid var(--line)}
+h1{font-size:24px;margin:0;line-height:1.1}
+h2{font-size:17px;margin:20px 0 8px}
+main{max-width:720px;margin:0 auto;padding:4px 16px 0}
+.sub{font-size:13px;color:var(--mute);margin-top:3px}
+.streak{font-size:13px;font-weight:700;color:var(--acc);white-space:nowrap}
+.hidden{display:none!important}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:10px 0}
 .meta{font-size:13px;color:var(--mute)}
-.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);margin:2px 4px 0 0;color:var(--mute)}
-.badge{color:var(--acc);font-size:12px;font-weight:600}
-.row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-.quiz-opt{display:block;width:100%;text-align:left;margin:6px 0}
-.ok{color:var(--ok)}
-.bad{color:var(--bad)}
-.hidden{display:none}
-.group{margin-top:18px}
-@media (max-width:520px){form{grid-template-columns:1fr}}
+.btn{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 16px;border-radius:12px;cursor:pointer;min-height:44px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.primary{background:var(--acc);color:#fff;border-color:var(--acc)}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--acc);padding-left:0}
+.btn:disabled{opacity:.5;cursor:default}
+.btn:active{transform:scale(.98)}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:10px 0 6px}
+.bar>i{display:block;height:100%;background:var(--ok);width:0;border-radius:99px;transition:width .4s ease}
+.wc{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin:10px 0;cursor:pointer;transition:transform .15s ease,border-color .2s}
+.wc:active{transform:scale(.985)}
+.wc:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wc.is-learned{border-color:var(--ok)}
+.wc-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.wc-word{font-size:21px;font-weight:650;line-height:1.2;overflow-wrap:anywhere}
+.wc-hint{font-size:12px;color:var(--mute);margin-top:2px}
+.wc-back{display:none;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.wc.open .wc-back{display:block}
+.wc.open .wc-hint{display:none}
+.wc-it{font-size:18px;color:var(--acc);font-weight:600}
+.wc-ex{font-style:italic;margin:6px 0}
+.check{width:44px;height:44px;flex:none;border-radius:50%;border:2px solid var(--line);background:var(--bg);color:#fff;font-size:20px;cursor:pointer;display:grid;place-items:center;padding:0}
+.check.on{background:var(--ok);border-color:var(--ok)}
+.tag{display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;background:var(--acc-soft);margin:6px 4px 0 0}
+.link-del{margin-top:8px;font:inherit;font-size:13px;color:var(--bad);background:none;border:0;padding:6px 0;cursor:pointer}
+.day-h{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin:22px 0 0}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:6px 0;scrollbar-width:none;margin:0 -16px;padding-left:16px;padding-right:16px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;font:inherit;font-size:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 13px;border-radius:999px;cursor:pointer;min-height:36px}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{font:inherit;border:0;background:var(--card);color:var(--ink);padding:8px 14px;cursor:pointer;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+input,select,textarea{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);width:100%;font-size:16px}
+.f{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:5px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+.full{grid-column:1/-1}
+.row2{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.empty{text-align:center;padding:26px 16px}
+.empty .big{font-size:34px}
+.empty p{margin:6px 0}
+nav.bottom{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:6}
+nav.bottom button{flex:1;font:inherit;font-size:12px;border:0;background:none;color:var(--mute);padding:6px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;border-radius:12px;min-height:54px}
+nav.bottom button b{font-size:19px;line-height:1}
+nav.bottom button[aria-current=true]{color:var(--acc);font-weight:700;background:var(--acc-soft)}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9;max-width:90%;text-align:center}
+.toast.show{opacity:1}
+.ok{color:var(--ok);font-weight:600}
+.bad{color:var(--bad);font-weight:600}
+.opt{display:flex;width:100%;justify-content:flex-start;margin:8px 0;font-size:16px;text-align:left}
+.btn.opt:disabled{opacity:1}
+.opt.right{background:var(--ok-soft);border-color:var(--ok)}
+.opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+label.ck{display:flex;align-items:center;gap:8px;font-size:15px;cursor:pointer}
+label.ck input{width:auto}
+@media (max-width:520px){.grid2{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
+<header class="top">
+  <div><h1>Le mie parole</h1><div class="sub" id="sub"></div></div>
+  <div class="streak" id="streak"></div>
+</header>
+
 <main>
-<h1>Le mie parole</h1>
-<div class="meta" id="count"></div>
-<nav class="tabs" role="tablist">
-  <button data-tab="words" aria-selected="true">Parole</button>
-  <button data-tab="add" aria-selected="false">Aggiungi</button>
-  <button data-tab="ask" aria-selected="false">Chiedi a Claude</button>
-  <button data-tab="week" aria-selected="false">Quiz settimanale</button>
-  <button data-tab="month" aria-selected="false">Completa mensile</button>
-</nav>
+  <section id="v-oggi" class="view"></section>
 
-<section id="tab-words">
-  <label style="max-width:260px">Raggruppa per
-    <select id="group">
-      <option value="none">Nessuno</option>
-      <option value="pos">Tipo di parola</option>
-      <option value="ctx">Contesto d'uso</option>
-    </select>
-  </label>
-  <div id="list"></div>
-</section>
+  <section id="v-archivio" class="view hidden">
+    <input type="search" id="q" placeholder="Cerca parola, traduzione o esempio" aria-label="Cerca" style="margin-top:10px">
+    <div class="chips" role="group" aria-label="Periodo">
+      <button class="chip" data-p="all" aria-pressed="true">Tutte</button>
+      <button class="chip" data-p="today" aria-pressed="false">Oggi</button>
+      <button class="chip" data-p="yesterday" aria-pressed="false">Ieri</button>
+      <button class="chip" data-p="week" aria-pressed="false">Ultimi 7 giorni</button>
+      <button class="chip" data-p="month" aria-pressed="false">Ultimi 30 giorni</button>
+    </div>
+    <div class="row2">
+      <label class="f" style="flex:1;min-width:150px">Giorno preciso<input type="date" id="fDate"></label>
+      <div class="seg" role="group" aria-label="Ordine">
+        <button data-s="recent" aria-pressed="true">Per data</button>
+        <button data-s="az" aria-pressed="false">A–Z</button>
+      </div>
+    </div>
+    <div class="chips" role="group" aria-label="Tipo">
+      <button class="chip" data-pos="all" aria-pressed="true">Tutti i tipi</button>
+      <button class="chip" data-pos="noun" aria-pressed="false">Sostantivi</button>
+      <button class="chip" data-pos="verb" aria-pressed="false">Verbi</button>
+      <button class="chip" data-pos="adj" aria-pressed="false">Aggettivi</button>
+      <button class="chip" data-pos="adv" aria-pressed="false">Avverbi</button>
+      <button class="chip" data-pos="phrase" aria-pressed="false">Espressioni</button>
+    </div>
+    <div class="chips" role="group" aria-label="Contesto">
+      <button class="chip" data-ctx="all" aria-pressed="true">Tutti i contesti</button>
+      <button class="chip" data-ctx="daily" aria-pressed="false">Vita quotidiana</button>
+      <button class="chip" data-ctx="work" aria-pressed="false">Lavoro</button>
+      <button class="chip" data-ctx="travel" aria-pressed="false">Viaggi</button>
+      <button class="chip" data-ctx="tech" aria-pressed="false">Tecnologia</button>
+      <button class="chip" data-ctx="study" aria-pressed="false">Studio</button>
+      <button class="chip" data-ctx="other" aria-pressed="false">Altro</button>
+    </div>
+    <div class="meta" id="resCount" style="margin-top:4px"></div>
+    <div id="results"></div>
+  </section>
 
-<section id="tab-add" class="hidden">
-  <form id="addForm" class="card">
-    <label>Parola inglese<input id="f-w" required maxlength="40"></label>
-    <label>Traduzione italiana<input id="f-it" required maxlength="60"></label>
-    <label>Tipo di parola
-      <select id="f-pos">
-        <option value="noun">Sostantivo</option>
-        <option value="verb">Verbo</option>
-        <option value="adj">Aggettivo</option>
-        <option value="adv">Avverbio</option>
-        <option value="phrase">Espressione</option>
-      </select>
-    </label>
-    <label>Contesto d'uso
-      <select id="f-ctx">
-        <option value="daily">Vita quotidiana</option>
-        <option value="work">Lavoro</option>
-        <option value="travel">Viaggi</option>
-        <option value="tech">Tecnologia</option>
-        <option value="study">Studio</option>
-        <option value="other">Altro</option>
-      </select>
-    </label>
-    <label class="full">Esempio<input id="f-ex" maxlength="200"></label>
-    <div class="full"><button class="btn primary" type="submit">Salva parola</button> <span id="addMsg" class="meta"></span></div>
-  </form>
-</section>
+  <section id="v-aggiungi" class="view hidden">
+    <form id="addForm" class="card grid2">
+      <h2 class="full" style="margin:0">Aggiungi una parola tua</h2>
+      <label class="f">Parola inglese<input id="f-w" required maxlength="40" autocapitalize="off"></label>
+      <label class="f">Traduzione<input id="f-it" required maxlength="60"></label>
+      <label class="f">Tipo
+        <select id="f-pos">
+          <option value="noun">Sostantivo</option>
+          <option value="verb">Verbo</option>
+          <option value="adj">Aggettivo</option>
+          <option value="adv">Avverbio</option>
+          <option value="phrase">Espressione</option>
+        </select>
+      </label>
+      <label class="f">Contesto
+        <select id="f-ctx">
+          <option value="daily">Vita quotidiana</option>
+          <option value="work">Lavoro</option>
+          <option value="travel">Viaggi</option>
+          <option value="tech">Tecnologia</option>
+          <option value="study">Studio</option>
+          <option value="other">Altro</option>
+        </select>
+      </label>
+      <label class="f full">Esempio (facoltativo)<input id="f-ex" maxlength="200"></label>
+      <div class="full row2"><button class="btn primary" type="submit">Salva parola</button><span id="addMsg" class="meta"></span></div>
+    </form>
 
-<section id="tab-ask" class="hidden">
-  <form id="askForm" class="card">
-    <label class="full">Parola che vuoi studiare<input id="a-w" required maxlength="40"></label>
-    <label class="full">Nota (facoltativa, per esempio il contesto)<textarea id="a-note" rows="3" maxlength="300"></textarea></label>
-    <div class="full"><button class="btn primary" type="submit">Prepara la richiesta</button></div>
-  </form>
-  <div id="askOut" class="card hidden">
-    <div class="meta">Premi il link, poi su GitHub premi <b>Submit new issue</b>. Claude completerà la parola con traduzione ed esempio.</div>
-    <p><a id="askLink" class="btn primary" target="_blank" rel="noopener" href="#">Apri la richiesta su GitHub</a></p>
-  </div>
-</section>
+    <form id="askForm" class="card grid2">
+      <h2 class="full" style="margin:0">Chiedi a Claude</h2>
+      <p class="full meta" style="margin:0">Scrivi una parola: Claude la completerà con traduzione ed esempio e la aggiungerà all'archivio alla prossima esecuzione.</p>
+      <label class="f full">Parola<input id="a-w" required maxlength="40" autocapitalize="off"></label>
+      <label class="f full">Nota (facoltativa)<textarea id="a-note" rows="2" maxlength="300"></textarea></label>
+      <div class="full"><button class="btn primary" type="submit">Prepara la richiesta</button></div>
+    </form>
+    <div id="askOut" class="card hidden">
+      <p class="meta" style="margin-top:0">Premi il pulsante, poi su GitHub premi <b>Submit new issue</b>.</p>
+      <a id="askLink" class="btn primary" target="_blank" rel="noopener" href="#">Apri la richiesta su GitHub</a>
+    </div>
+  </section>
 
-<section id="tab-week" class="hidden"><div id="weekBox"></div></section>
-<section id="tab-month" class="hidden"><div id="monthBox"></div></section>
+  <section id="v-allena" class="view hidden">
+    <div id="exMenu">
+      <label class="ck" style="margin:10px 2px"><input type="checkbox" id="onlyTodo"> Solo parole da ripassare</label>
+      <div class="card">
+        <h2 style="margin:0 0 4px">Quiz della settimana</h2>
+        <p class="meta">7 domande: scegli il significato giusto tra quattro opzioni, sulle parole degli ultimi 7 giorni.</p>
+        <button class="btn primary" data-ex="week" style="width:100%">Inizia il quiz</button>
+      </div>
+      <div class="card">
+        <h2 style="margin:0 0 4px">Completa mensile</h2>
+        <p class="meta">10 frasi tratte dagli esempi degli ultimi 30 giorni: scrivi la parola mancante.</p>
+        <button class="btn primary" data-ex="month" style="width:100%">Inizia</button>
+      </div>
+    </div>
+    <div id="exWrap" class="hidden">
+      <button class="btn ghost" data-back>← Torna agli allenamenti</button>
+      <div id="exBox"></div>
+    </div>
+  </section>
 </main>
+
+<nav class="bottom" aria-label="Sezioni">
+  <button data-go="oggi" aria-current="true"><b>☀</b>Oggi</button>
+  <button data-go="archivio" aria-current="false"><b>▤</b>Archivio</button>
+  <button data-go="aggiungi" aria-current="false"><b>＋</b>Aggiungi</button>
+  <button data-go="allena" aria-current="false"><b>✎</b>Allena</button>
+</nav>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script>
 const SB_URL = "https://utygcpgortcgzdkyqqwy.supabase.co";
 const SB_KEY = "sb_publishable_lZF4tDt_qJbE-581EoOAdw_nt3ZpzWa";
 const REPO = "lorenzofiore92/English-day-Word";
 const DAY = 86400000;
+const SLOTS = ["08:30", "10:00", "11:30", "13:00", "14:30", "16:00", "17:30", "19:00"];
 const POS = { noun: "Sostantivo", verb: "Verbo", adj: "Aggettivo", adv: "Avverbio", phrase: "Espressione" };
 const CTX = { daily: "Vita quotidiana", work: "Lavoro", travel: "Viaggi", tech: "Tecnologia", study: "Studio", other: "Altro" };
+
 const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+const pad = n => String(n).padStart(2, "0");
+const dayKey = d => { const x = new Date(d); return x.getFullYear() + "-" + pad(x.getMonth() + 1) + "-" + pad(x.getDate()); };
+const dk = offset => { const d = new Date(); d.setDate(d.getDate() - offset); return dayKey(d); };
+const dayLabel = k => {
+  if (k === dk(0)) return "Oggi";
+  if (k === dk(1)) return "Ieri";
+  const [y, m, d] = k.split("-").map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" });
+};
+const fmtDate = iso => new Date(iso).toLocaleDateString("it-IT", { day: "numeric", month: "short" });
+const keyOf = x => String(x.w).trim().toLowerCase();
 
 const api = async (path, opts = {}) => {
   const r = await fetch(SB_URL + "/rest/v1/" + path, { ...opts, headers: { apikey: SB_KEY, "Content-Type": "application/json", ...(opts.headers || {}) } });
@@ -120,95 +224,261 @@ const api = async (path, opts = {}) => {
   return r.status === 204 ? null : r.json();
 };
 
-let mine = [];     // parole salvate a mano (Supabase)
-let archive = [];  // parole del giorno (words.json nel repository)
+let mine = [];      // parole salvate a mano (Supabase)
+let archive = [];   // parole del giorno (words.json nel repository)
+let learned = new Set();
+try { learned = new Set(JSON.parse(localStorage.getItem("lp-learned") || "[]")); } catch (e) {}
+const saveLearned = () => { try { localStorage.setItem("lp-learned", JSON.stringify([...learned])); } catch (e) {} };
+
+const F = { period: "all", date: "", pos: "all", ctx: "all", q: "", sort: "recent" };
+let view = "oggi";
+let toastT, lastLoad = 0;
+
+function toast(msg) {
+  const t = $("#toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastT);
+  toastT = setTimeout(() => t.classList.remove("show"), 2200);
+}
 
 const everything = () => [
   ...archive.map(x => ({ ...x, src: "day" })),
   ...mine.map(x => ({ ...x, src: "mine" })),
-].sort((a, b) => (b.added > a.added ? 1 : -1));
-const recent = days => { const from = Date.now() - days * DAY; return everything().filter(x => Date.parse(x.added) >= from); };
+].sort((a, b) => Date.parse(b.added) - Date.parse(a.added));
 
-function tags(x) { return `<span class="tag">${esc(POS[x.pos] || x.pos)}</span><span class="tag">${esc(CTX[x.ctx] || x.ctx)}</span>`; }
+function streak() {
+  const days = new Set(everything().map(x => dayKey(x.added)));
+  let start = days.has(dk(0)) ? 0 : 1, n = 0;
+  while (days.has(dk(start + n))) n++;
+  return n;
+}
+
+function nextSlot() {
+  const now = new Date(), cur = now.getHours() * 60 + now.getMinutes();
+  for (const s of SLOTS) {
+    const [h, m] = s.split(":").map(Number);
+    if (h * 60 + m > cur) return s;
+  }
+  return null;
+}
+
+function tags(x) {
+  return `<span class="tag">${esc(POS[x.pos] || x.pos)}</span><span class="tag">${esc(CTX[x.ctx] || x.ctx)}</span>`;
+}
+
 function card(x) {
-  const del = x.src === "mine" ? `<button class="btn" data-del="${esc(x.id)}">Elimina</button>` : "";
-  return `<div class="card"><div class="row"><div><div class="badge">${x.src === "day" ? "Parola del giorno" : ""}</div><div class="word">${esc(x.w)}</div><div>${esc(x.it)}</div></div>${del}</div>
-  <div style="margin-top:6px">${tags(x)}</div>
-  ${x.ex ? `<div class="meta" style="margin-top:6px">“${esc(x.ex)}”</div>` : ""}
-  <div class="meta">Aggiunta il ${new Date(x.added).toLocaleDateString("it-IT")}</div></div>`;
+  const k = keyOf(x), L = learned.has(k);
+  const del = x.src === "mine" ? `<button class="link-del" data-del="${esc(x.id)}">Elimina</button>` : "";
+  return `<article class="wc${L ? " is-learned" : ""}" data-key="${esc(k)}" tabindex="0" aria-expanded="false">
+    <div class="wc-top">
+      <div><div class="wc-word">${esc(x.w)}</div><div class="wc-hint">Tocca per la traduzione</div></div>
+      <button class="check${L ? " on" : ""}" data-learn aria-pressed="${L}" aria-label="${L ? "Imparata" : "Segna come imparata"}">${L ? "✓" : ""}</button>
+    </div>
+    <div class="wc-back">
+      <div class="wc-it">${esc(x.it)}</div>
+      ${x.ex ? `<div class="wc-ex">“${esc(x.ex)}”</div>` : ""}
+      <div>${tags(x)}</div>
+      <div class="meta" style="margin-top:6px">${x.src === "day" ? "Parola del giorno" : "Mia parola"} · ${fmtDate(x.added)}</div>
+      ${del}
+    </div>
+  </article>`;
 }
 
-function renderCount() {
-  const n = everything().length;
-  $("#count").textContent = n + (n === 1 ? " parola" : " parole") + " nell'archivio";
+function updateSub() {
+  const all = everything();
+  const l = all.filter(x => learned.has(keyOf(x))).length;
+  $("#sub").textContent = `${all.length} ${all.length === 1 ? "parola" : "parole"} · ${l} imparate`;
+  const s = streak();
+  $("#streak").textContent = s ? `🔥 ${s} ${s === 1 ? "giorno" : "giorni"} di fila` : "";
 }
 
-function renderWords() {
-  renderCount();
-  const box = $("#list"), g = $("#group").value, list = everything();
-  if (!list.length) { box.innerHTML = `<div class="card meta">Nessuna parola ancora. Aggiungine una o chiedine una dalla scheda Chiedi a Claude.</div>`; return; }
-  if (g === "none") { box.innerHTML = list.map(card).join(""); return; }
-  const key = g === "pos" ? "pos" : "ctx", labels = g === "pos" ? POS : CTX;
-  const groups = {};
-  list.forEach(x => (groups[x[key]] = groups[x[key]] || []).push(x));
-  box.innerHTML = Object.keys(groups).map(k => `<div class="group"><h2>${esc(labels[k] || k)} (${groups[k].length})</h2>${groups[k].map(card).join("")}</div>`).join("");
+// ---------- Oggi ----------
+function todayList() { const t = dk(0); return everything().filter(x => dayKey(x.added) === t); }
+
+function refreshOggi() {
+  const list = todayList();
+  const done = list.filter(x => learned.has(keyOf(x))).length;
+  const pct = list.length ? Math.round(done / list.length * 100) : 0;
+  const b = $("#oggiBar"); if (b) b.style.width = pct + "%";
+  const d = $("#oggiDone"); if (d) d.textContent = `${done} imparate`;
 }
 
-$("#list").addEventListener("click", e => {
-  const b = e.target.closest("[data-del]"); if (!b) return;
-  if (!b.dataset.armed) { b.dataset.armed = "1"; b.textContent = "Conferma?"; return; }
-  api("words?id=eq." + encodeURIComponent(b.dataset.del), { method: "DELETE" })
-    .then(() => { mine = mine.filter(x => String(x.id) !== b.dataset.del); renderWords(); })
-    .catch(err => { $("#count").textContent = "Errore nella cancellazione: " + err.message; });
-});
-$("#group").addEventListener("change", renderWords);
+function renderOggi() {
+  const list = todayList();
+  const next = nextSlot();
+  const nextTxt = next ? `prossima alle ${next}` : "la prossima domani alle 8:30";
+  const reviews = everything().filter(x => !learned.has(keyOf(x)) && dayKey(x.added) !== dk(0)).slice(0, 4);
+  $("#v-oggi").innerHTML = `
+    <div class="card">
+      <div class="row2" style="justify-content:space-between;margin:0"><b>Oggi</b><span class="meta">${list.length} ${list.length === 1 ? "parola" : "parole"}</span></div>
+      <div class="bar"><i id="oggiBar"></i></div>
+      <div class="meta"><span id="oggiDone"></span> · ${nextTxt}</div>
+    </div>
+    ${list.length ? list.map(card).join("") : `<div class="card empty">
+      <div class="big">🌱</div>
+      <p><b>Nessuna parola ancora oggi</b></p>
+      <p class="meta">Le parole arrivano dalle 8:30, a intervalli di un'ora e mezza. Intanto puoi aggiungerne una tua.</p>
+      <button class="btn primary" data-go="aggiungi">Aggiungi una parola</button>
+    </div>`}
+    ${reviews.length ? `<div class="day-h">Da ripassare</div>${reviews.map(card).join("")}` : ""}`;
+  refreshOggi();
+}
 
-$("#addForm").addEventListener("submit", async e => {
-  e.preventDefault();
-  const row = { w: $("#f-w").value.trim(), it: $("#f-it").value.trim(), pos: $("#f-pos").value, ctx: $("#f-ctx").value, ex: $("#f-ex").value.trim(), added: new Date().toISOString() };
-  if (!row.w || !row.it) return;
-  $("#addMsg").textContent = "Salvataggio…";
-  try {
-    const [saved] = await api("words", { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify([row]) });
-    mine.unshift(saved);
-    $("#addForm").reset();
-    $("#addMsg").textContent = "Salvata.";
-    renderCount();
-  } catch (err) { $("#addMsg").textContent = "Non salvata: " + err.message; }
-});
+// ---------- Archivio ----------
+function filtered() {
+  const q = F.q.trim().toLowerCase(), now = Date.now();
+  return everything().filter(x => {
+    const t = Date.parse(x.added), k = dayKey(x.added);
+    if (F.period === "today" && k !== dk(0)) return false;
+    if (F.period === "yesterday" && k !== dk(1)) return false;
+    if (F.period === "week" && t < now - 7 * DAY) return false;
+    if (F.period === "month" && t < now - 30 * DAY) return false;
+    if (F.date && k !== F.date) return false;
+    if (F.pos !== "all" && x.pos !== F.pos) return false;
+    if (F.ctx !== "all" && x.ctx !== F.ctx) return false;
+    if (q && ![x.w, x.it, x.ex].some(v => String(v || "").toLowerCase().includes(q))) return false;
+    return true;
+  });
+}
 
-$("#askForm").addEventListener("submit", e => {
-  e.preventDefault();
-  const w = $("#a-w").value.trim(); if (!w) return;
-  const note = $("#a-note").value.trim() || "Nessuna nota.";
-  const url = `https://github.com/${REPO}/issues/new?title=${encodeURIComponent("[parola] " + w)}&body=${encodeURIComponent(note)}`;
-  $("#askLink").href = url;
-  $("#askOut").classList.remove("hidden");
-});
+function syncFilters() {
+  $$("[data-p]").forEach(b => b.setAttribute("aria-pressed", b.dataset.p === F.period));
+  $$("[data-pos]").forEach(b => b.setAttribute("aria-pressed", b.dataset.pos === F.pos));
+  $$("[data-ctx]").forEach(b => b.setAttribute("aria-pressed", b.dataset.ctx === F.ctx));
+  $$("[data-s]").forEach(b => b.setAttribute("aria-pressed", b.dataset.s === F.sort));
+}
 
-// Exercises
-function runner(box, items, title) {
+function resetFilters() {
+  Object.assign(F, { period: "all", date: "", pos: "all", ctx: "all", q: "" });
+  $("#fDate").value = "";
+  $("#q").value = "";
+  syncFilters();
+  renderResults();
+}
+
+function renderResults() {
+  const box = $("#results");
+  const all = everything();
+  if (!all.length) {
+    $("#resCount").textContent = "";
+    box.innerHTML = `<div class="card empty"><div class="big">📖</div><p><b>L'archivio è vuoto</b></p><p class="meta">Le parole del giorno compariranno qui. Puoi anche aggiungerne una tua.</p></div>`;
+    return;
+  }
+  const list = filtered();
+  $("#resCount").textContent = `${list.length} ${list.length === 1 ? "parola" : "parole"}`;
+  if (!list.length) {
+    box.innerHTML = `<div class="card empty"><p><b>Nessuna parola con questi filtri</b></p><button class="btn" data-reset>Azzera i filtri</button></div>`;
+    return;
+  }
+  let html = "";
+  if (F.sort === "az") {
+    const groups = {};
+    [...list].sort((a, b) => String(a.w).localeCompare(String(b.w), "en", { sensitivity: "base" })).forEach(x => {
+      let L = String(x.w).charAt(0).toUpperCase();
+      if (!/[A-Z]/.test(L)) L = "#";
+      (groups[L] = groups[L] || []).push(x);
+    });
+    html = Object.keys(groups).sort().map(L => `<div class="day-h">${esc(L)} · ${groups[L].length}</div>${groups[L].map(card).join("")}`).join("");
+  } else {
+    const groups = {};
+    list.forEach(x => { const k = dayKey(x.added); (groups[k] = groups[k] || []).push(x); });
+    html = Object.keys(groups).sort().reverse().map(k => `<div class="day-h">${esc(dayLabel(k))} · ${groups[k].length}</div>${groups[k].map(card).join("")}`).join("");
+  }
+  box.innerHTML = html;
+}
+
+// ---------- Allenamenti ----------
+function pool(days) {
+  const all = everything();
+  let base = days ? all.filter(x => Date.parse(x.added) >= Date.now() - days * DAY) : all;
+  if ($("#onlyTodo").checked) {
+    const todo = base.filter(x => !learned.has(keyOf(x)));
+    if (todo.length >= 2) base = todo;
+  }
+  return base;
+}
+
+function makeWeek() {
+  const all = everything();
+  if (all.length < 2) return null;
+  let p = pool(7);
+  if (p.length < 2) p = all;
+  return shuffle(p).slice(0, 7).map(x => {
+    const others = shuffle(all.filter(y => keyOf(y) !== keyOf(x)).map(y => y.it))
+      .filter((v, j, a) => v !== x.it && a.indexOf(v) === j).slice(0, 3);
+    return { prompt: `Che cosa significa <b>${esc(x.w)}</b>?`, options: shuffle([x.it, ...others]), answer: x.it };
+  });
+}
+
+function makeMonth() {
+  let p = pool(30);
+  if (!p.length) p = everything();
+  p = p.filter(x => x.ex && new RegExp(escRe(x.w), "i").test(x.ex));
+  if (!p.length) return null;
+  return shuffle(p).slice(0, 10).map(x => ({
+    prompt: esc(x.ex).replace(new RegExp(escRe(esc(x.w)), "i"), "_____") + `<div class="meta" style="margin-top:8px">Traduzione: ${esc(x.it)}</div>`,
+    answer: x.w
+  }));
+}
+
+function runner(make, title) {
+  const box = $("#exBox");
+  const items = make();
   let i = 0, score = 0;
-  const finish = () => { box.innerHTML = `<div class="card"><h2>${esc(title)}: fatto</h2><p>Punteggio: ${score} su ${items.length}</p><button class="btn primary" id="again">Ricomincia</button></div>`; $("#again").onclick = () => runner(box, items, title); };
+
+  const end = () => {
+    const pct = Math.round(score / items.length * 100);
+    box.innerHTML = `<div class="card empty">
+      <div class="big">${pct >= 80 ? "🎉" : "💪"}</div>
+      <h2 style="margin:6px 0">${esc(title)} completato</h2>
+      <p>Punteggio: <b>${score}</b> su ${items.length}</p>
+      <div class="row2" style="justify-content:center">
+        <button class="btn primary" id="again">Ricomincia</button>
+        <button class="btn" data-back>Altri allenamenti</button>
+      </div></div>`;
+    $("#again").onclick = () => runner(make, title);
+  };
+
   const judge = (ok, correct) => {
     if (ok) score++;
-    $("#fb").innerHTML = ok ? `<span class="ok">Giusto.</span>` : `<span class="bad">No. Risposta: ${esc(correct)}</span>`;
+    $("#fb").innerHTML = ok ? `<span class="ok">Esatto!</span>` : `<span class="bad">Quasi: la risposta è «${esc(correct)}»</span>`;
     $("#go").classList.remove("hidden");
+    $("#go").focus();
   };
+
   const step = () => {
     const it = items[i];
-    box.innerHTML = `<div class="card"><div class="meta">${i + 1} / ${items.length}</div><p class="word">${it.prompt}</p><div id="opts"></div><div id="fb" class="meta" style="min-height:1.5em"></div><button class="btn primary hidden" id="go">${i + 1 < items.length ? "Avanti" : "Vedi risultato"}</button></div>`;
-    $("#go").onclick = () => { i++; i < items.length ? step() : finish(); };
+    box.innerHTML = `<div class="card">
+      <div class="row2" style="justify-content:space-between;margin:0"><span class="meta">${i + 1} / ${items.length}</span><span class="meta">${score} giuste</span></div>
+      <div class="bar"><i style="width:${i / items.length * 100}%"></i></div>
+      <div class="word" style="margin:14px 0">${it.prompt}</div>
+      <div id="opts"></div>
+      <div id="fb" class="meta" style="min-height:24px;margin-top:6px"></div>
+      <button class="btn primary hidden" id="go" style="width:100%">${i + 1 < items.length ? "Avanti" : "Vedi il risultato"}</button>
+    </div>`;
+    $("#go").onclick = () => { i++; i < items.length ? step() : end(); };
     const o = $("#opts");
     if (it.options) {
-      it.options.forEach(opt => {
-        const b = document.createElement("button"); b.className = "btn quiz-opt"; b.textContent = opt;
-        b.onclick = () => { o.querySelectorAll("button").forEach(x => x.disabled = true); judge(opt === it.answer, it.answer); };
-        o.appendChild(b);
+      o.innerHTML = it.options.map(opt => `<button class="btn opt" data-opt="${esc(opt)}">${esc(opt)}</button>`).join("");
+      o.querySelectorAll("[data-opt]").forEach(b => b.onclick = () => {
+        const ok = b.dataset.opt === it.answer;
+        o.querySelectorAll("[data-opt]").forEach(x => {
+          x.disabled = true;
+          if (x.dataset.opt === it.answer) x.classList.add("right");
+        });
+        if (!ok) b.classList.add("wrong");
+        judge(ok, it.answer);
       });
     } else {
-      o.innerHTML = `<input id="ans" autocomplete="off"><button class="btn" id="chk" style="margin-top:8px">Controlla</button>`;
-      const check = () => { const v = $("#ans").value.trim().toLowerCase(); $("#chk").disabled = true; $("#ans").disabled = true; judge(v === it.answer.toLowerCase(), it.answer); };
+      o.innerHTML = `<input id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="La tua risposta"><button class="btn" id="chk" style="margin-top:10px;width:100%">Controlla</button>`;
+      const check = () => {
+        if ($("#chk").disabled) return;
+        const v = $("#ans").value.trim().toLowerCase();
+        $("#chk").disabled = true;
+        $("#ans").disabled = true;
+        judge(v === String(it.answer).toLowerCase(), it.answer);
+      };
       $("#chk").onclick = check;
       $("#ans").addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); check(); } });
       $("#ans").focus();
@@ -217,44 +487,153 @@ function runner(box, items, title) {
   step();
 }
 
-function startWeek() {
-  const box = $("#weekBox"), all = everything();
-  if (all.length < 2) { box.innerHTML = `<div class="card meta">Servono almeno 2 parole per il quiz.</div>`; return; }
-  const pool = recent(7).length >= 2 ? recent(7) : all.slice(0, 7);
-  const items = shuffle(pool).slice(0, 7).map(x => {
-    const others = shuffle(all.filter(y => y.w !== x.w).map(y => y.it)).filter((v, j, a) => v !== x.it && a.indexOf(v) === j).slice(0, 3);
-    return { prompt: `Che cosa significa «${esc(x.w)}»?`, options: shuffle([x.it, ...others]), answer: x.it };
-  });
-  runner(box, items, "Quiz settimanale");
+function startEx(kind) {
+  const make = kind === "week" ? makeWeek : makeMonth;
+  if (!make()) { toast("Servono più parole per questo allenamento"); return; }
+  $("#exMenu").classList.add("hidden");
+  $("#exWrap").classList.remove("hidden");
+  runner(make, kind === "week" ? "Quiz della settimana" : "Completa mensile");
 }
 
-function startMonth() {
-  const box = $("#monthBox");
-  const base = recent(30).length ? recent(30) : everything();
-  const pool = base.filter(x => x.ex && new RegExp(escRe(x.w), "i").test(x.ex));
-  if (!pool.length) { box.innerHTML = `<div class="card meta">Servono parole con un esempio che contenga la parola stessa.</div>`; return; }
-  const items = shuffle(pool).slice(0, 10).map(x => ({
-    prompt: esc(x.ex).replace(new RegExp(escRe(esc(x.w)), "i"), "_____") + `<div class="meta">Traduzione: ${esc(x.it)}</div>`,
-    answer: x.w
-  }));
-  runner(box, items, "Completa mensile");
+function backToMenu() {
+  $("#exWrap").classList.add("hidden");
+  $("#exMenu").classList.remove("hidden");
+  $("#exBox").innerHTML = "";
 }
 
-document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
-  document.querySelectorAll(".tabs button").forEach(x => x.setAttribute("aria-selected", x === b));
-  ["words", "add", "ask", "week", "month"].forEach(t => $("#tab-" + t).classList.toggle("hidden", t !== b.dataset.tab));
-  if (b.dataset.tab === "words") renderWords();
-  if (b.dataset.tab === "week") startWeek();
-  if (b.dataset.tab === "month") startMonth();
+// ---------- Navigazione e azioni ----------
+function show(v) {
+  view = v;
+  $$(".view").forEach(s => s.classList.toggle("hidden", s.id !== "v-" + v));
+  $$("nav.bottom button").forEach(b => b.setAttribute("aria-current", String(b.dataset.go === v)));
+  if (v === "oggi") renderOggi();
+  if (v === "archivio") { syncFilters(); renderResults(); }
+  window.scrollTo(0, 0);
+}
+
+function toggleOpen(c) {
+  c.classList.toggle("open");
+  c.setAttribute("aria-expanded", String(c.classList.contains("open")));
+}
+
+function toggleLearn(c) {
+  const k = c.dataset.key, on = !learned.has(k);
+  on ? learned.add(k) : learned.delete(k);
+  saveLearned();
+  c.classList.toggle("is-learned", on);
+  const b = c.querySelector("[data-learn]");
+  b.classList.toggle("on", on);
+  b.textContent = on ? "✓" : "";
+  b.setAttribute("aria-pressed", String(on));
+  b.setAttribute("aria-label", on ? "Imparata" : "Segna come imparata");
+  if (on) {
+    const s = streak();
+    toast(s > 1 ? `Imparata! ${s} giorni di fila` : "Imparata!");
+  }
+  updateSub();
+  refreshOggi();
+}
+
+function confirmDel(b) {
+  if (!b.dataset.armed) { b.dataset.armed = "1"; b.textContent = "Conferma eliminazione"; return; }
+  const id = b.dataset.del;
+  api("words?id=eq." + encodeURIComponent(id), { method: "DELETE" })
+    .then(() => { mine = mine.filter(x => String(x.id) !== id); afterChange(); toast("Parola eliminata"); })
+    .catch(err => toast("Errore: " + err.message));
+}
+
+function afterChange() {
+  updateSub();
+  renderOggi();
+  renderResults();
+}
+
+document.addEventListener("click", e => {
+  const go = e.target.closest("[data-go]");
+  if (go) { show(go.dataset.go); return; }
+  const back = e.target.closest("[data-back]");
+  if (back) { backToMenu(); return; }
+  const ex = e.target.closest("[data-ex]");
+  if (ex) { startEx(ex.dataset.ex); return; }
+  const reset = e.target.closest("[data-reset]");
+  if (reset) { resetFilters(); return; }
+  const learn = e.target.closest("[data-learn]");
+  if (learn) { toggleLearn(learn.closest(".wc")); return; }
+  const del = e.target.closest("[data-del]");
+  if (del) { confirmDel(del); return; }
+  const chip = e.target.closest("[data-p],[data-pos],[data-ctx],[data-s]");
+  if (chip) {
+    if (chip.dataset.p) { F.period = chip.dataset.p; F.date = ""; $("#fDate").value = ""; }
+    if (chip.dataset.pos) F.pos = chip.dataset.pos;
+    if (chip.dataset.ctx) F.ctx = chip.dataset.ctx;
+    if (chip.dataset.s) F.sort = chip.dataset.s;
+    syncFilters();
+    renderResults();
+    return;
+  }
+  const c = e.target.closest(".wc");
+  if (c) toggleOpen(c);
 });
 
-(async () => {
-  $("#count").textContent = "Caricamento…";
-  try { archive = await fetch("words.json", { cache: "no-store" }).then(r => r.json()); } catch (e) { archive = []; }
+document.addEventListener("keydown", e => {
+  if (e.key === "Enter" && e.target.classList && e.target.classList.contains("wc")) {
+    e.preventDefault();
+    toggleOpen(e.target);
+  }
+});
+
+$("#q").addEventListener("input", e => { F.q = e.target.value; renderResults(); });
+$("#fDate").addEventListener("change", e => {
+  F.date = e.target.value;
+  if (F.date) F.period = "all";
+  syncFilters();
+  renderResults();
+});
+
+// ---------- Aggiungi ----------
+$("#addForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const row = {
+    w: $("#f-w").value.trim(), it: $("#f-it").value.trim(),
+    pos: $("#f-pos").value, ctx: $("#f-ctx").value,
+    ex: $("#f-ex").value.trim(), added: new Date().toISOString()
+  };
+  if (!row.w || !row.it) return;
+  const msg = $("#addMsg");
+  msg.textContent = "Salvataggio…";
+  try {
+    const [saved] = await api("words", { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify([row]) });
+    mine.unshift(saved);
+    $("#addForm").reset();
+    msg.textContent = "";
+    toast("Parola salvata");
+    afterChange();
+  } catch (err) { msg.textContent = "Non salvata: " + err.message; }
+});
+
+$("#askForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const w = $("#a-w").value.trim(); if (!w) return;
+  const note = $("#a-note").value.trim() || "Nessuna nota.";
+  $("#askLink").href = `https://github.com/${REPO}/issues/new?title=${encodeURIComponent("[parola] " + w)}&body=${encodeURIComponent(note)}`;
+  $("#askOut").classList.remove("hidden");
+});
+
+// ---------- Caricamento ----------
+async function load() {
+  lastLoad = Date.now();
+  try { archive = await fetch("words.json", { cache: "no-store" }).then(r => r.json()); } catch (e) {}
   try { mine = await api("words?select=*&order=added.desc"); }
-  catch (e) { $("#count").textContent = "Errore di collegamento: " + e.message; mine = []; }
-  renderWords();
-})();
+  catch (e) { toast("Parole personali non aggiornate: " + e.message); }
+  afterChange();
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && Date.now() - lastLoad > 60000) load();
+});
+
+$("#sub").textContent = "Caricamento…";
+load().then(() => show("oggi"));
 </script>
 </body>
 </html>
