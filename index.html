@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Le mie parole</title>
-<meta name="claude:search" content="Un quaderno personale per salvare le parole inglesi del giorno con traduzione, esempio e categoria. Raggruppa le parole per tipo e per contesto e propone esercizi di quiz settimanali e di completamento mensili. Ricorda un vocabolario, un quaderno di flashcard o un quiz di inglese.">
+<meta name="claude:search" content="Un quaderno personale di inglese con le parole del giorno, un archivio raggruppato per tipo e contesto, la possibilità di chiedere nuove parole e quiz settimanali e mensili. Ricorda un vocabolario o un quaderno di flashcard.">
 <style>
 :root{--bg:#faf7f2;--card:#ffffff;--ink:#23190f;--mute:#7a6a58;--acc:#b85c00;--line:#e7dccd;--ok:#2f7a3e;--bad:#b3261e}
 @media (prefers-color-scheme:dark){:root{--bg:#1d1812;--card:#2a221a;--ink:#f3e9dc;--mute:#b9a88f;--acc:#ffb070;--line:#3d3226;--ok:#7fd08f;--bad:#ff8a80}}
@@ -14,17 +14,18 @@ main{max-width:720px;margin:0 auto;padding:20px}
 h1{font-size:26px;margin:0 0 4px}
 h2{font-size:18px;margin:22px 0 8px}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0}
-.btn,.tabs button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:10px;cursor:pointer}
+.btn,.tabs button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:10px;cursor:pointer;text-decoration:none;display:inline-block}
 .tabs button[aria-selected=true],.btn.primary{background:var(--acc);color:#fff;border-color:var(--acc)}
 .btn:disabled{opacity:.5;cursor:default}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:10px 0}
 form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 label{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:4px}
-input,select{font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+input,select,textarea{font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
 .full{grid-column:1/-1}
 .word{font-size:20px;font-weight:600;margin:6px 0}
 .meta{font-size:13px;color:var(--mute)}
 .tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);margin:2px 4px 0 0;color:var(--mute)}
+.badge{color:var(--acc);font-size:12px;font-weight:600}
 .row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .quiz-opt{display:block;width:100%;text-align:left;margin:6px 0}
 .ok{color:var(--ok)}
@@ -41,6 +42,7 @@ input,select{font:inherit;padding:8px;border:1px solid var(--line);border-radius
 <nav class="tabs" role="tablist">
   <button data-tab="words" aria-selected="true">Parole</button>
   <button data-tab="add" aria-selected="false">Aggiungi</button>
+  <button data-tab="ask" aria-selected="false">Chiedi a Claude</button>
   <button data-tab="week" aria-selected="false">Quiz settimanale</button>
   <button data-tab="month" aria-selected="false">Completa mensile</button>
 </nav>
@@ -79,9 +81,21 @@ input,select{font:inherit;padding:8px;border:1px solid var(--line);border-radius
         <option value="other">Altro</option>
       </select>
     </label>
-    <label class="full">Esempio (con la parola dentro, serve per i completamenti)<input id="f-ex" maxlength="200"></label>
+    <label class="full">Esempio<input id="f-ex" maxlength="200"></label>
     <div class="full"><button class="btn primary" type="submit">Salva parola</button> <span id="addMsg" class="meta"></span></div>
   </form>
+</section>
+
+<section id="tab-ask" class="hidden">
+  <form id="askForm" class="card">
+    <label class="full">Parola che vuoi studiare<input id="a-w" required maxlength="40"></label>
+    <label class="full">Nota (facoltativa, per esempio il contesto)<textarea id="a-note" rows="3" maxlength="300"></textarea></label>
+    <div class="full"><button class="btn primary" type="submit">Prepara la richiesta</button></div>
+  </form>
+  <div id="askOut" class="card hidden">
+    <div class="meta">Premi il link, poi su GitHub premi <b>Submit new issue</b>. Claude completerà la parola con traduzione ed esempio.</div>
+    <p><a id="askLink" class="btn primary" target="_blank" rel="noopener" href="#">Apri la richiesta su GitHub</a></p>
+  </div>
 </section>
 
 <section id="tab-week" class="hidden"><div id="weekBox"></div></section>
@@ -89,43 +103,54 @@ input,select{font:inherit;padding:8px;border:1px solid var(--line);border-radius
 </main>
 
 <script>
-const KEY = "parole-v1", DAY = 86400000;
+const SB_URL = "https://utygcpgortcgzdkyqqwy.supabase.co";
+const SB_KEY = "sb_publishable_lZF4tDt_qJbE-581EoOAdw_nt3ZpzWa";
+const REPO = "lorenzofiore92/English-day-Word";
+const DAY = 86400000;
 const POS = { noun: "Sostantivo", verb: "Verbo", adj: "Aggettivo", adv: "Avverbio", phrase: "Espressione" };
 const CTX = { daily: "Vita quotidiana", work: "Lavoro", travel: "Viaggi", tech: "Tecnologia", study: "Studio", other: "Altro" };
 const $ = s => document.querySelector(s);
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
 
-const SB_URL = "https://utygcpgortcgzdkyqqwy.supabase.co";
-const SB_KEY = "sb_publishable_lZF4tDt_qJbE-581EoOAdw_nt3ZpzWa";
-let words = [];
 const api = async (path, opts = {}) => {
   const r = await fetch(SB_URL + "/rest/v1/" + path, { ...opts, headers: { apikey: SB_KEY, "Content-Type": "application/json", ...(opts.headers || {}) } });
   if (!r.ok) throw new Error("HTTP " + r.status);
   return r.status === 204 ? null : r.json();
 };
-const loadWords = async () => { words = await api("words?select=*&order=added.desc"); };
-const sorted = () => words;
-const recent = days => { const from = Date.now() - days * DAY; return words.filter(x => Date.parse(x.added) >= from); };
+
+let mine = [];     // parole salvate a mano (Supabase)
+let archive = [];  // parole del giorno (words.json nel repository)
+
+const everything = () => [
+  ...archive.map(x => ({ ...x, src: "day" })),
+  ...mine.map(x => ({ ...x, src: "mine" })),
+].sort((a, b) => (b.added > a.added ? 1 : -1));
+const recent = days => { const from = Date.now() - days * DAY; return everything().filter(x => Date.parse(x.added) >= from); };
 
 function tags(x) { return `<span class="tag">${esc(POS[x.pos] || x.pos)}</span><span class="tag">${esc(CTX[x.ctx] || x.ctx)}</span>`; }
 function card(x) {
-  return `<div class="card"><div class="row"><div><div class="word">${esc(x.w)}</div><div>${esc(x.it)}</div></div>
-  <button class="btn" data-del="${esc(x.id)}">Elimina</button></div>
+  const del = x.src === "mine" ? `<button class="btn" data-del="${esc(x.id)}">Elimina</button>` : "";
+  return `<div class="card"><div class="row"><div><div class="badge">${x.src === "day" ? "Parola del giorno" : ""}</div><div class="word">${esc(x.w)}</div><div>${esc(x.it)}</div></div>${del}</div>
   <div style="margin-top:6px">${tags(x)}</div>
   ${x.ex ? `<div class="meta" style="margin-top:6px">“${esc(x.ex)}”</div>` : ""}
   <div class="meta">Aggiunta il ${new Date(x.added).toLocaleDateString("it-IT")}</div></div>`;
 }
 
+function renderCount() {
+  const n = everything().length;
+  $("#count").textContent = n + (n === 1 ? " parola" : " parole") + " nell'archivio";
+}
+
 function renderWords() {
-  $("#count").textContent = words.length + (words.length === 1 ? " parola salvata" : " parole salvate");
-  const box = $("#list"), g = $("#group").value;
-  if (!words.length) { box.innerHTML = `<div class="card meta">Nessuna parola ancora. Aggiungine una dalla scheda Aggiungi.</div>`; return; }
-  if (g === "none") { box.innerHTML = sorted().map(card).join(""); return; }
+  renderCount();
+  const box = $("#list"), g = $("#group").value, list = everything();
+  if (!list.length) { box.innerHTML = `<div class="card meta">Nessuna parola ancora. Aggiungine una o chiedine una dalla scheda Chiedi a Claude.</div>`; return; }
+  if (g === "none") { box.innerHTML = list.map(card).join(""); return; }
   const key = g === "pos" ? "pos" : "ctx", labels = g === "pos" ? POS : CTX;
   const groups = {};
-  sorted().forEach(x => (groups[x[key]] = groups[x[key]] || []).push(x));
+  list.forEach(x => (groups[x[key]] = groups[x[key]] || []).push(x));
   box.innerHTML = Object.keys(groups).map(k => `<div class="group"><h2>${esc(labels[k] || k)} (${groups[k].length})</h2>${groups[k].map(card).join("")}</div>`).join("");
 }
 
@@ -133,8 +158,8 @@ $("#list").addEventListener("click", e => {
   const b = e.target.closest("[data-del]"); if (!b) return;
   if (!b.dataset.armed) { b.dataset.armed = "1"; b.textContent = "Conferma?"; return; }
   api("words?id=eq." + encodeURIComponent(b.dataset.del), { method: "DELETE" })
-    .then(() => { words = words.filter(x => String(x.id) !== b.dataset.del); renderWords(); renderCount(); })
-    .catch(e => { $("#count").textContent = "Errore nella cancellazione: " + e.message; });
+    .then(() => { mine = mine.filter(x => String(x.id) !== b.dataset.del); renderWords(); })
+    .catch(err => { $("#count").textContent = "Errore nella cancellazione: " + err.message; });
 });
 $("#group").addEventListener("change", renderWords);
 
@@ -145,19 +170,23 @@ $("#addForm").addEventListener("submit", async e => {
   $("#addMsg").textContent = "Salvataggio…";
   try {
     const [saved] = await api("words", { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify([row]) });
-    words.unshift(saved);
+    mine.unshift(saved);
     $("#addForm").reset();
     $("#addMsg").textContent = "Salvata.";
     renderCount();
-    $("#f-w").focus();
-  } catch (err) {
-    $("#addMsg").textContent = "Non salvata: " + err.message;
-  }
+  } catch (err) { $("#addMsg").textContent = "Non salvata: " + err.message; }
 });
 
-function renderCount() { $("#count").textContent = words.length + (words.length === 1 ? " parola salvata" : " parole salvate"); }
+$("#askForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const w = $("#a-w").value.trim(); if (!w) return;
+  const note = $("#a-note").value.trim() || "Nessuna nota.";
+  const url = `https://github.com/${REPO}/issues/new?title=${encodeURIComponent("[parola] " + w)}&body=${encodeURIComponent(note)}`;
+  $("#askLink").href = url;
+  $("#askOut").classList.remove("hidden");
+});
 
-// Generic runner for quiz and fill-in exercises.
+// Exercises
 function runner(box, items, title) {
   let i = 0, score = 0;
   const finish = () => { box.innerHTML = `<div class="card"><h2>${esc(title)}: fatto</h2><p>Punteggio: ${score} su ${items.length}</p><button class="btn primary" id="again">Ricomincia</button></div>`; $("#again").onclick = () => runner(box, items, title); };
@@ -189,11 +218,11 @@ function runner(box, items, title) {
 }
 
 function startWeek() {
-  const box = $("#weekBox");
-  if (words.length < 2) { box.innerHTML = `<div class="card meta">Servono almeno 2 parole per il quiz.</div>`; return; }
-  const pool = recent(7).length ? recent(7) : sorted().slice(0, 7);
+  const box = $("#weekBox"), all = everything();
+  if (all.length < 2) { box.innerHTML = `<div class="card meta">Servono almeno 2 parole per il quiz.</div>`; return; }
+  const pool = recent(7).length >= 2 ? recent(7) : all.slice(0, 7);
   const items = shuffle(pool).slice(0, 7).map(x => {
-    const others = shuffle(words.filter(y => y.id !== x.id).map(y => y.it)).filter((v, j, a) => v !== x.it && a.indexOf(v) === j).slice(0, 3);
+    const others = shuffle(all.filter(y => y.w !== x.w).map(y => y.it)).filter((v, j, a) => v !== x.it && a.indexOf(v) === j).slice(0, 3);
     return { prompt: `Che cosa significa «${esc(x.w)}»?`, options: shuffle([x.it, ...others]), answer: x.it };
   });
   runner(box, items, "Quiz settimanale");
@@ -201,8 +230,9 @@ function startWeek() {
 
 function startMonth() {
   const box = $("#monthBox");
-  const pool = (recent(30).length ? recent(30) : words).filter(x => x.ex && new RegExp(escRe(x.w), "i").test(x.ex));
-  if (!pool.length) { box.innerHTML = `<div class="card meta">Aggiungi un esempio che contenga la parola, per gli esercizi mensili.</div>`; return; }
+  const base = recent(30).length ? recent(30) : everything();
+  const pool = base.filter(x => x.ex && new RegExp(escRe(x.w), "i").test(x.ex));
+  if (!pool.length) { box.innerHTML = `<div class="card meta">Servono parole con un esempio che contenga la parola stessa.</div>`; return; }
   const items = shuffle(pool).slice(0, 10).map(x => ({
     prompt: esc(x.ex).replace(new RegExp(escRe(esc(x.w)), "i"), "_____") + `<div class="meta">Traduzione: ${esc(x.it)}</div>`,
     answer: x.w
@@ -212,7 +242,7 @@ function startMonth() {
 
 document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
   document.querySelectorAll(".tabs button").forEach(x => x.setAttribute("aria-selected", x === b));
-  ["words", "add", "week", "month"].forEach(t => $("#tab-" + t).classList.toggle("hidden", t !== b.dataset.tab));
+  ["words", "add", "ask", "week", "month"].forEach(t => $("#tab-" + t).classList.toggle("hidden", t !== b.dataset.tab));
   if (b.dataset.tab === "words") renderWords();
   if (b.dataset.tab === "week") startWeek();
   if (b.dataset.tab === "month") startMonth();
@@ -220,8 +250,10 @@ document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
 
 (async () => {
   $("#count").textContent = "Caricamento…";
-  try { await loadWords(); renderWords(); renderCount(); }
-  catch (e) { $("#count").textContent = "Errore di collegamento: " + e.message; }
+  try { archive = await fetch("words.json", { cache: "no-store" }).then(r => r.json()); } catch (e) { archive = []; }
+  try { mine = await api("words?select=*&order=added.desc"); }
+  catch (e) { $("#count").textContent = "Errore di collegamento: " + e.message; mine = []; }
+  renderWords();
 })();
 </script>
 </body>
