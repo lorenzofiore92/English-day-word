@@ -38,5 +38,14 @@
     "ctx": "travel",
     "ex": "We found affordable accommodation just a short walk from the station.",
     "added": "2026-12-30T14:30:57+01:00"
+  },
+  {
+    "w": "revise",
+    "it": "ripassare",
+    "pos": "verb",
+    "ctx": "study",
+    "def": "To study previously learned material again in order to prepare for an exam.",
+    "ex": "I need to revise all the chapters before Friday's history exam.",
+    "added": "2026-12-30T17:34:52+01:00"
   }
 ]
