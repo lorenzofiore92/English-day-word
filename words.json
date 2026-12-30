@@ -30,5 +30,13 @@
     "ctx": "travel",
     "ex": "Please check the itinerary before we leave for the airport.",
     "added": "2026-12-30T13:03:12+01:00"
+  },
+  {
+    "w": "accommodation",
+    "it": "alloggio",
+    "pos": "noun",
+    "ctx": "travel",
+    "ex": "We found affordable accommodation just a short walk from the station.",
+    "added": "2026-12-30T14:30:57+01:00"
   }
 ]
