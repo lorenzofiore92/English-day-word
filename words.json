@@ -14,5 +14,13 @@
     "ctx": "work",
     "ex": "A good manager knows when to delegate tasks to the team.",
     "added": "2026-12-30T11:34:53+01:00"
+  },
+  {
+    "w": "consequence",
+    "it": "conseguenza",
+    "pos": "noun",
+    "ctx": "other",
+    "ex": "Missing the deadline had serious consequences for the project.",
+    "added": "2026-12-30T10:06:18+01:00"
   }
 ]
