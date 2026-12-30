@@ -112,6 +112,7 @@ label.ck input{width:auto}
       <button class="chip" data-pos="verb" aria-pressed="false">Verbi</button>
       <button class="chip" data-pos="adj" aria-pressed="false">Aggettivi</button>
       <button class="chip" data-pos="adv" aria-pressed="false">Avverbi</button>
+      <button class="chip" data-pos="phrasal" aria-pressed="false">Phrasal verb</button>
       <button class="chip" data-pos="phrase" aria-pressed="false">Espressioni</button>
     </div>
     <div class="chips" role="group" aria-label="Contesto">
@@ -139,6 +140,7 @@ label.ck input{width:auto}
           <option value="adj">Aggettivo</option>
           <option value="adv">Avverbio</option>
           <option value="phrase">Espressione</option>
+          <option value="phrasal">Phrasal verb</option>
         </select>
       </label>
       <label class="f">Contesto
@@ -203,7 +205,7 @@ const SB_KEY = "sb_publishable_lZF4tDt_qJbE-581EoOAdw_nt3ZpzWa";
 const REPO = "lorenzofiore92/English-day-Word";
 const DAY = 86400000;
 const SLOTS = ["08:30", "10:00", "11:30", "13:00", "14:30", "16:00", "17:30", "19:00"];
-const POS = { noun: "Sostantivo", verb: "Verbo", adj: "Aggettivo", adv: "Avverbio", phrase: "Espressione" };
+const POS = { noun: "Sostantivo", verb: "Verbo", adj: "Aggettivo", adv: "Avverbio", phrase: "Espressione", phrasal: "Phrasal verb" };
 const CTX = { daily: "Vita quotidiana", work: "Lavoro", travel: "Viaggi", tech: "Tecnologia", study: "Studio", other: "Altro" };
 
 const $ = s => document.querySelector(s);
