@@ -22,5 +22,13 @@
     "ctx": "other",
     "ex": "Missing the deadline had serious consequences for the project.",
     "added": "2026-12-30T10:06:18+01:00"
+  },
+  {
+    "w": "itinerary",
+    "it": "itinerario",
+    "pos": "noun",
+    "ctx": "travel",
+    "ex": "Please check the itinerary before we leave for the airport.",
+    "added": "2026-12-30T13:03:12+01:00"
   }
 ]
