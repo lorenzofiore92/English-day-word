@@ -1,0 +1,15 @@
+{
+  "name": "Le mie parole",
+  "short_name": "Parole",
+  "description": "Le parole del giorno, il tuo archivio e gli allenamenti.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#faf7f2",
+  "theme_color": "#b85c00",
+  "lang": "it",
+  "icons": [
+    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
