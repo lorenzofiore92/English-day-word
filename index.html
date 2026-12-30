@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>Le mie parole</title>
-<meta name="claude:search" content="Un quaderno personale di inglese con le parole del giorno, un archivio filtrabile per giorno, tipo, contesto e ordine alfabetico, la possibilità di chiedere nuove parole e quiz settimanali e mensili.">
+<meta name="claude:search" content="Un quaderno personale di inglese con le parole del giorno, un archivio filtrabile per giorno, tipo, contesto e ordine alfabetico, la possibilità di chiedere nuove parole e allenamenti di vario tipo.">
 <style>
 :root{--bg:#faf7f2;--card:#fff;--ink:#23190f;--mute:#7a6a58;--acc:#b85c00;--acc-soft:#f6e6d4;--line:#e7dccd;--ok:#2f7a3e;--ok-soft:#dff0e2;--bad:#b3261e;--bad-soft:rgba(179,38,30,.1);--r:16px}
 @media (prefers-color-scheme:dark){:root{--bg:#1d1812;--card:#2a221a;--ink:#f3e9dc;--mute:#b9a88f;--acc:#ffb070;--acc-soft:#3b2c1d;--line:#3d3226;--ok:#7fd08f;--ok-soft:#1f3326;--bad:#ff8a80;--bad-soft:rgba(255,138,128,.14)}}
@@ -76,6 +76,10 @@ nav.bottom button[aria-current=true]{color:var(--acc);font-weight:700;background
 .btn.opt:disabled{opacity:1}
 .opt.right{background:var(--ok-soft);border-color:var(--ok)}
 .opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.btn.sel{outline:2px solid var(--acc);outline-offset:1px}
+.mode{display:flex;flex-direction:column;align-items:stretch;gap:6px;text-align:left}
+.mode h2{margin:0}
+.mode .btn{margin-top:6px}
 label.ck{display:flex;align-items:center;gap:8px;font-size:15px;cursor:pointer}
 label.ck input{width:auto}
 @media (max-width:520px){.grid2{grid-template-columns:1fr}}
@@ -153,6 +157,7 @@ label.ck input{width:auto}
           <option value="other">Altro</option>
         </select>
       </label>
+      <label class="f full">Significato in inglese (facoltativo)<input id="f-def" maxlength="160"></label>
       <label class="f full">Esempio (facoltativo)<input id="f-ex" maxlength="200"></label>
       <div class="full row2"><button class="btn primary" type="submit">Salva parola</button><span id="addMsg" class="meta"></span></div>
     </form>
@@ -173,15 +178,32 @@ label.ck input{width:auto}
   <section id="v-allena" class="view hidden">
     <div id="exMenu">
       <label class="ck" style="margin:10px 2px"><input type="checkbox" id="onlyTodo"> Solo parole da ripassare</label>
-      <div class="card">
-        <h2 style="margin:0 0 4px">Quiz della settimana</h2>
-        <p class="meta">7 domande: scegli il significato giusto tra quattro opzioni, sulle parole degli ultimi 7 giorni.</p>
-        <button class="btn primary" data-ex="week" style="width:100%">Inizia il quiz</button>
+      <div class="meta" id="exStats" style="margin:0 2px 4px"></div>
+
+      <div class="card mode">
+        <h2>Sessione mista</h2>
+        <p class="meta">10 esercizi che si alternano: significato in contesto, completamento scritto, frasi tue e phrasal verb.</p>
+        <button class="btn primary" data-ex="mixed">Inizia</button>
       </div>
-      <div class="card">
-        <h2 style="margin:0 0 4px">Completa mensile</h2>
-        <p class="meta">10 frasi tratte dagli esempi degli ultimi 30 giorni: scrivi la parola mancante.</p>
-        <button class="btn primary" data-ex="month" style="width:100%">Inizia</button>
+      <div class="card mode">
+        <h2>Completa in contesto</h2>
+        <p class="meta">8 frasi da completare scrivendo la parola mancante. C'è la traduzione come aiuto.</p>
+        <button class="btn primary" data-ex="type">Inizia</button>
+      </div>
+      <div class="card mode">
+        <h2>Scrivi con le parole</h2>
+        <p class="meta">5 frasi da scrivere usando la parola. Poi la confronti con un esempio.</p>
+        <button class="btn primary" data-ex="free">Inizia</button>
+      </div>
+      <div class="card mode">
+        <h2>Phrasal verb</h2>
+        <p class="meta">6 phrasal verb: scegli la particella che manca.</p>
+        <button class="btn primary" data-ex="phr">Inizia</button>
+      </div>
+      <div class="card mode">
+        <h2>Abbinamento</h2>
+        <p class="meta">5 parole da collegare alle rispettive traduzioni, senza sbagliare.</p>
+        <button class="btn primary" data-ex="match">Inizia</button>
       </div>
     </div>
     <div id="exWrap" class="hidden">
@@ -207,11 +229,12 @@ const DAY = 86400000;
 const SLOTS = ["08:30", "10:00", "11:30", "13:00", "14:30", "16:00", "17:30", "19:00"];
 const POS = { noun: "Sostantivo", verb: "Verbo", adj: "Aggettivo", adv: "Avverbio", phrase: "Espressione", phrasal: "Phrasal verb" };
 const CTX = { daily: "Vita quotidiana", work: "Lavoro", travel: "Viaggi", tech: "Tecnologia", study: "Studio", other: "Altro" };
+const PARTICLES = ["out", "up", "in", "on", "off", "over", "back", "away", "down", "through"];
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const escRe = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
 const pad = n => String(n).padStart(2, "0");
 const dayKey = d => { const x = new Date(d); return x.getFullYear() + "-" + pad(x.getMonth() + 1) + "-" + pad(x.getDate()); };
@@ -231,11 +254,20 @@ const api = async (path, opts = {}) => {
   return r.status === 204 ? null : r.json();
 };
 
-let mine = [];      // parole salvate a mano (Supabase)
-let archive = [];   // parole del giorno (words.json nel repository)
+let mine = [];
+let archive = [];
 let learned = new Set();
 try { learned = new Set(JSON.parse(localStorage.getItem("lp-learned") || "[]")); } catch (e) {}
 const saveLearned = () => { try { localStorage.setItem("lp-learned", JSON.stringify([...learned])); } catch (e) {} };
+let stats = {};
+try { stats = JSON.parse(localStorage.getItem("lp-stats") || "{}"); } catch (e) {}
+const saveStats = () => { try { localStorage.setItem("lp-stats", JSON.stringify(stats)); } catch (e) {} };
+function recordStat(k, ok) {
+  if (!k) return;
+  const s = stats[k] || (stats[k] = { ok: 0, ko: 0 });
+  s[ok ? "ok" : "ko"]++;
+  saveStats();
+}
 
 const F = { period: "all", date: "", pos: "all", ctx: "all", q: "", sort: "recent" };
 let view = "oggi";
@@ -284,6 +316,7 @@ function card(x) {
     </div>
     <div class="wc-back">
       <div class="wc-it">${esc(x.it)}</div>
+      ${x.def ? `<div class="meta" style="margin:4px 0 6px">${esc(x.def)}</div>` : ""}
       ${x.ex ? `<div class="wc-ex">“${esc(x.ex)}”</div>` : ""}
       <div>${tags(x)}</div>
       <div class="meta" style="margin-top:6px">${x.src === "day" ? "Parola del giorno" : "Mia parola"} · ${fmtDate(x.added)}</div>
@@ -396,6 +429,8 @@ function renderResults() {
 }
 
 // ---------- Allenamenti ----------
+const isPhrasal = x => x.pos === "phrasal" && String(x.w).trim().split(/\s+/).length === 2;
+
 function pool(days) {
   const all = everything();
   let base = days ? all.filter(x => Date.parse(x.added) >= Date.now() - days * DAY) : all;
@@ -406,106 +441,253 @@ function pool(days) {
   return base;
 }
 
-function makeWeek() {
-  const all = everything();
-  if (all.length < 2) return null;
-  let p = pool(7);
-  if (p.length < 2) p = all;
-  return shuffle(p).slice(0, 7).map(x => {
-    const others = shuffle(all.filter(y => keyOf(y) !== keyOf(x)).map(y => y.it))
-      .filter((v, j, a) => v !== x.it && a.indexOf(v) === j).slice(0, 3);
-    return { prompt: `Che cosa significa <b>${esc(x.w)}</b>?`, options: shuffle([x.it, ...others]), answer: x.it };
+// Sceglie parole dando priorità a quelle sbagliate o non ancora provate.
+function pickWords(n) {
+  let p = pool(30);
+  if (p.length < n) p = everything();
+  const scored = p.map(x => {
+    const s = stats[keyOf(x)] || { ok: 0, ko: 0 };
+    return { x, score: s.ko * 2 - s.ok + Math.random() * 2 };
+  }).sort((a, b) => b.score - a.score);
+  return shuffle(scored.slice(0, n * 2).map(o => o.x)).slice(0, n);
+}
+
+// Frase con la parola sostituita da uno spazio, oppure null.
+function blankIt(x) {
+  if (!x.ex || !new RegExp(escRe(x.w), "i").test(x.ex)) return null;
+  return esc(x.ex).replace(new RegExp(escRe(esc(x.w)), "i"), "<b>_____</b>");
+}
+
+function distractors(x, n, field) {
+  const others = everything().filter(y => keyOf(y) !== keyOf(x));
+  const same = shuffle(others.filter(y => y.pos === x.pos).map(field));
+  const rest = shuffle(others.filter(y => y.pos !== x.pos).map(field));
+  const out = [];
+  [...same, ...rest].forEach(v => {
+    if (v && v !== field(x) && !out.includes(v) && out.length < n) out.push(v);
+  });
+  return out;
+}
+
+function makeItem(x, kind) {
+  const key = keyOf(x);
+  if (kind === "particle" && isPhrasal(x)) {
+    const [base, part] = String(x.w).trim().split(/\s+/);
+    const opts = shuffle([part, ...shuffle(PARTICLES.filter(p => p !== part)).slice(0, 3)]);
+    return { type: "choice", key, prompt: `Completa il phrasal verb:<div class="word" style="margin-top:8px">${esc(base)} <b>_____</b></div>`, options: opts, answer: part, meaning: x.it };
+  }
+  if (kind === "type") {
+    const b = blankIt(x);
+    if (b) return { type: "type", key, prompt: b, hint: `${String(x.w)[0]}… (${String(x.w).length} lettere)`, answer: String(x.w).trim(), translation: x.it };
+  }
+  if (kind === "free") return { type: "free", key, w: x.w, it: x.it, ex: x.ex, def: x.def };
+  const b = blankIt(x);
+  if (b) return { type: "choice", key, prompt: b, options: shuffle([x.w, ...distractors(x, 3, y => y.w)]), answer: x.w, meaning: x.it };
+  return { type: "choice", key, prompt: `Che cosa significa <b>${esc(x.w)}</b>?`, options: shuffle([x.it, ...distractors(x, 3, y => y.it)]), answer: x.it };
+}
+
+function buildSession(mode) {
+  const n = { mixed: 10, type: 8, free: 5, phr: 6 }[mode];
+  const words = mode === "phr" ? shuffle(everything().filter(isPhrasal)).slice(0, n) : pickWords(n);
+  const kinds = { mixed: ["choice", "type", "free", "particle"], type: ["type"], free: ["free"], phr: ["particle"] }[mode];
+  const items = words.map((x, i) => makeItem(x, kinds[i % kinds.length])).filter(Boolean);
+  return items.length ? items : null;
+}
+
+function buildMatch() {
+  const seen = new Set();
+  const words = pickWords(8).filter(x => x.it && !seen.has(keyOf(x)) && seen.add(keyOf(x))).slice(0, 5);
+  if (words.length < 3) return null;
+  return [{ type: "match", pairs: words.map(x => ({ key: keyOf(x), w: x.w, it: x.it })) }];
+}
+
+function drawChoice(it, el, finish) {
+  el.innerHTML = `<div class="word">${it.prompt}</div><div>${it.options.map(o => `<button class="btn opt" data-opt="${esc(o)}">${esc(o)}</button>`).join("")}</div>`;
+  el.querySelectorAll("[data-opt]").forEach(b => b.onclick = () => {
+    const ok = b.dataset.opt === it.answer;
+    el.querySelectorAll("[data-opt]").forEach(x => {
+      x.disabled = true;
+      if (x.dataset.opt === it.answer) x.classList.add("right");
+    });
+    if (!ok) b.classList.add("wrong");
+    finish(ok, ok ? `<span class="ok">Esatto!</span>` : `<span class="bad">No: la risposta è «${esc(it.answer)}»</span>`);
   });
 }
 
-function makeMonth() {
-  let p = pool(30);
-  if (!p.length) p = everything();
-  p = p.filter(x => x.ex && new RegExp(escRe(x.w), "i").test(x.ex));
-  if (!p.length) return null;
-  return shuffle(p).slice(0, 10).map(x => ({
-    prompt: esc(x.ex).replace(new RegExp(escRe(esc(x.w)), "i"), "_____") + `<div class="meta" style="margin-top:8px">Traduzione: ${esc(x.it)}</div>`,
-    answer: x.w
-  }));
+function drawType(it, el, finish) {
+  el.innerHTML = `<div class="word">${it.prompt}</div>
+    <div class="meta">Traduzione: ${esc(it.translation)} · Suggerimento: ${esc(it.hint)}</div>
+    <input id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="La tua risposta" style="margin-top:10px">
+    <button class="btn" id="chk" style="margin-top:10px;width:100%">Controlla</button>`;
+  const check = () => {
+    const v = $("#ans").value.trim().toLowerCase();
+    if (!v) { $("#fb").innerHTML = `<span class="bad">Scrivi prima una risposta.</span>`; return; }
+    if ($("#chk").disabled) return;
+    $("#chk").disabled = true;
+    $("#ans").disabled = true;
+    const ok = v === it.answer.toLowerCase();
+    finish(ok, ok ? `<span class="ok">Esatto!</span>` : `<span class="bad">No: «${esc(it.answer)}»</span>`);
+  };
+  $("#chk").onclick = check;
+  $("#ans").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); check(); } });
+  $("#ans").focus();
 }
 
-function runner(make, title) {
+function drawFree(it, el, finish) {
+  el.innerHTML = `<div class="word">Scrivi una frase con «${esc(it.w)}»</div>
+    <div class="meta">Significato: ${esc(it.it)}${it.def ? `<br>In inglese: ${esc(it.def)}` : ""}</div>
+    <textarea id="ans" rows="3" maxlength="240" aria-label="La tua frase" style="margin-top:10px"></textarea>
+    <button class="btn" id="chk" style="margin-top:10px;width:100%">Confronta con un esempio</button>`;
+  $("#chk").onclick = () => {
+    const v = $("#ans").value.trim();
+    if (!new RegExp(escRe(it.w), "i").test(v)) {
+      $("#fb").innerHTML = `<span class="bad">Usa la parola «${esc(it.w)}» nella frase.</span>`;
+      return;
+    }
+    $("#ans").disabled = true;
+    $("#chk").classList.add("hidden");
+    $("#fb").innerHTML = `<div>Un esempio: <i>“${esc(it.ex || it.w)}”</i></div>
+      <div class="row2" style="margin-top:10px"><button class="btn" id="yes">La mia frase regge</button><button class="btn" id="no">Da rivedere</button></div>`;
+    $("#yes").onclick = () => finish(true, `<span class="ok">Bene, la frase regge.</span>`);
+    $("#no").onclick = () => finish(false, `<span class="bad">Rileggi l'esempio e riprova più tardi.</span>`);
+  };
+  $("#ans").focus();
+}
+
+function drawMatch(it, el, finish) {
+  const label = k => it.pairs.find(p => p.key === k);
+  const lefts = shuffle(it.pairs.map(p => p.key));
+  const rights = shuffle(it.pairs.map(p => p.key));
+  let sel = null, done = 0, miss = 0;
+  const tried = {};
+  el.innerHTML = `<div class="word" style="font-size:18px">Abbina ogni parola alla sua traduzione</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px">
+      <div id="colL"></div><div id="colR"></div>
+    </div>`;
+  const colL = $("#colL"), colR = $("#colR");
+  lefts.forEach(k => {
+    const b = document.createElement("button");
+    b.className = "btn opt"; b.dataset.k = k; b.textContent = label(k).w;
+    colL.appendChild(b);
+  });
+  rights.forEach(k => {
+    const b = document.createElement("button");
+    b.className = "btn opt"; b.dataset.k = k; b.textContent = label(k).it;
+    colR.appendChild(b);
+  });
+  const pick = (btn, side) => {
+    if (btn.disabled) return;
+    if (side === "L") {
+      colL.querySelectorAll(".sel").forEach(x => x.classList.remove("sel"));
+      btn.classList.add("sel");
+      sel = btn;
+      return;
+    }
+    if (!sel) { $("#fb").innerHTML = `<span class="meta">Prima tocca una parola a sinistra.</span>`; return; }
+    const key = btn.dataset.k;
+    const ok = sel.dataset.k === key;
+    if (!tried[key]) { tried[key] = true; recordStat(key, ok); }
+    if (ok) {
+      [sel, btn].forEach(x => { x.disabled = true; x.classList.remove("sel"); x.classList.add("right"); });
+      done++;
+      $("#fb").innerHTML = `<span class="ok">${done} di ${it.pairs.length} abbinate</span>`;
+      if (done === it.pairs.length) {
+        finish(miss <= 1, miss <= 1
+          ? `<span class="ok">Ottimo: ${miss} ${miss === 1 ? "errore" : "errori"}</span>`
+          : `<span class="bad">Completato con ${miss} errori</span>`);
+      }
+    } else {
+      miss++;
+      btn.classList.add("wrong");
+      setTimeout(() => btn.classList.remove("wrong"), 600);
+    }
+    sel.classList.remove("sel");
+    sel = null;
+  };
+  colL.addEventListener("click", e => { const b = e.target.closest("button"); if (b) pick(b, "L"); });
+  colR.addEventListener("click", e => { const b = e.target.closest("button"); if (b) pick(b, "R"); });
+}
+
+function runSession(make, title) {
   const box = $("#exBox");
-  const items = make();
-  let i = 0, score = 0;
+  let items = make(), i = 0, score = 0;
+  const total = items.length;
 
   const end = () => {
-    const pct = Math.round(score / items.length * 100);
+    const pct = Math.round(score / total * 100);
     box.innerHTML = `<div class="card empty">
-      <div class="big">${pct >= 80 ? "🎉" : "💪"}</div>
+      <div class="big">${pct >= 80 ? "🎉" : pct >= 50 ? "👍" : "💪"}</div>
       <h2 style="margin:6px 0">${esc(title)} completato</h2>
-      <p>Punteggio: <b>${score}</b> su ${items.length}</p>
+      <p>Punteggio: <b>${score}</b> su ${total}</p>
+      <p class="meta">Le parole sbagliate tornano più spesso nei prossimi allenamenti.</p>
       <div class="row2" style="justify-content:center">
-        <button class="btn primary" id="again">Ricomincia</button>
+        <button class="btn primary" id="again">Nuova sessione</button>
         <button class="btn" data-back>Altri allenamenti</button>
       </div></div>`;
-    $("#again").onclick = () => runner(make, title);
+    $("#again").onclick = () => runSession(make, title);
+    renderExStats();
   };
 
-  const judge = (ok, correct) => {
-    if (ok) score++;
-    $("#fb").innerHTML = ok ? `<span class="ok">Esatto!</span>` : `<span class="bad">Quasi: la risposta è «${esc(correct)}»</span>`;
-    $("#go").classList.remove("hidden");
-    $("#go").focus();
-  };
-
-  const step = () => {
+  const show = () => {
     const it = items[i];
     box.innerHTML = `<div class="card">
-      <div class="row2" style="justify-content:space-between;margin:0"><span class="meta">${i + 1} / ${items.length}</span><span class="meta">${score} giuste</span></div>
-      <div class="bar"><i style="width:${i / items.length * 100}%"></i></div>
-      <div class="word" style="margin:14px 0">${it.prompt}</div>
-      <div id="opts"></div>
-      <div id="fb" class="meta" style="min-height:24px;margin-top:6px"></div>
-      <button class="btn primary hidden" id="go" style="width:100%">${i + 1 < items.length ? "Avanti" : "Vedi il risultato"}</button>
+      <div class="row2" style="justify-content:space-between;margin:0"><span class="meta">${i + 1} / ${total}</span><span class="meta">${score} giuste</span></div>
+      <div class="bar"><i style="width:${i / total * 100}%"></i></div>
+      <div id="stage" style="margin-top:8px"></div>
+      <div id="fb" class="meta" style="min-height:24px;margin-top:8px"></div>
+      <button class="btn primary hidden" id="go" style="width:100%">${i + 1 < total ? "Avanti" : "Vedi il risultato"}</button>
     </div>`;
-    $("#go").onclick = () => { i++; i < items.length ? step() : end(); };
-    const o = $("#opts");
-    if (it.options) {
-      o.innerHTML = it.options.map(opt => `<button class="btn opt" data-opt="${esc(opt)}">${esc(opt)}</button>`).join("");
-      o.querySelectorAll("[data-opt]").forEach(b => b.onclick = () => {
-        const ok = b.dataset.opt === it.answer;
-        o.querySelectorAll("[data-opt]").forEach(x => {
-          x.disabled = true;
-          if (x.dataset.opt === it.answer) x.classList.add("right");
-        });
-        if (!ok) b.classList.add("wrong");
-        judge(ok, it.answer);
-      });
-    } else {
-      o.innerHTML = `<input id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="La tua risposta"><button class="btn" id="chk" style="margin-top:10px;width:100%">Controlla</button>`;
-      const check = () => {
-        if ($("#chk").disabled) return;
-        const v = $("#ans").value.trim().toLowerCase();
-        $("#chk").disabled = true;
-        $("#ans").disabled = true;
-        judge(v === String(it.answer).toLowerCase(), it.answer);
-      };
-      $("#chk").onclick = check;
-      $("#ans").addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); check(); } });
-      $("#ans").focus();
-    }
+    const finish = (ok, msg) => {
+      if (ok) score++;
+      if (it.key) recordStat(it.key, ok);
+      $("#fb").innerHTML = msg;
+      const go = $("#go");
+      go.classList.remove("hidden");
+      go.focus();
+    };
+    $("#go").onclick = () => { i++; i < total ? show() : end(); };
+    const el = $("#stage");
+    if (it.type === "choice") drawChoice(it, el, finish);
+    if (it.type === "type") drawType(it, el, finish);
+    if (it.type === "free") drawFree(it, el, finish);
+    if (it.type === "match") drawMatch(it, el, finish);
   };
-  step();
+  show();
 }
 
-function startEx(kind) {
-  const make = kind === "week" ? makeWeek : makeMonth;
-  if (!make()) { toast("Servono più parole per questo allenamento"); return; }
+const MODES = {
+  mixed: { title: "Sessione mista", make: () => buildSession("mixed") },
+  type: { title: "Completa in contesto", make: () => buildSession("type") },
+  free: { title: "Scrivi con le parole", make: () => buildSession("free") },
+  phr: { title: "Phrasal verb", make: () => buildSession("phr") },
+  match: { title: "Abbinamento", make: buildMatch },
+};
+
+function startMode(m) {
+  const cfg = MODES[m];
+  if (!cfg.make()) { toast("Servono più parole per questo allenamento"); return; }
   $("#exMenu").classList.add("hidden");
   $("#exWrap").classList.remove("hidden");
-  runner(make, kind === "week" ? "Quiz della settimana" : "Completa mensile");
+  runSession(() => cfg.make() || [], cfg.title);
 }
 
 function backToMenu() {
   $("#exWrap").classList.add("hidden");
   $("#exMenu").classList.remove("hidden");
   $("#exBox").innerHTML = "";
+  renderExStats();
+}
+
+function renderExStats() {
+  const all = everything();
+  let good = 0, weak = 0, fresh = 0;
+  all.forEach(x => {
+    const s = stats[keyOf(x)];
+    if (!s) { fresh++; return; }
+    if (s.ok > 0 && s.ok >= s.ko * 2) good++;
+    else if (s.ko > 0 && s.ko >= s.ok) weak++;
+  });
+  $("#exStats").textContent = `Ben ricordate: ${good} · Da ripassare: ${weak} · Mai provate: ${fresh}`;
 }
 
 // ---------- Navigazione e azioni ----------
@@ -515,6 +697,7 @@ function show(v) {
   $$("nav.bottom button").forEach(b => b.setAttribute("aria-current", String(b.dataset.go === v)));
   if (v === "oggi") renderOggi();
   if (v === "archivio") { syncFilters(); renderResults(); }
+  if (v === "allena") renderExStats();
   window.scrollTo(0, 0);
 }
 
@@ -561,7 +744,7 @@ document.addEventListener("click", e => {
   const back = e.target.closest("[data-back]");
   if (back) { backToMenu(); return; }
   const ex = e.target.closest("[data-ex]");
-  if (ex) { startEx(ex.dataset.ex); return; }
+  if (ex) { startMode(ex.dataset.ex); return; }
   const reset = e.target.closest("[data-reset]");
   if (reset) { resetFilters(); return; }
   const learn = e.target.closest("[data-learn]");
@@ -603,7 +786,8 @@ $("#addForm").addEventListener("submit", async e => {
   const row = {
     w: $("#f-w").value.trim(), it: $("#f-it").value.trim(),
     pos: $("#f-pos").value, ctx: $("#f-ctx").value,
-    ex: $("#f-ex").value.trim(), added: new Date().toISOString()
+    ex: $("#f-ex").value.trim(), added: new Date().toISOString(),
+    ...($("#f-def").value.trim() ? { def: $("#f-def").value.trim() } : {})
   };
   if (!row.w || !row.it) return;
   const msg = $("#addMsg");
