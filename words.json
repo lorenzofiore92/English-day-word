@@ -1,1 +1,10 @@
-[]
+[
+  {
+    "w": "reliable",
+    "it": "affidabile",
+    "pos": "adj",
+    "ctx": "daily",
+    "ex": "She is a reliable friend who always keeps her promises.",
+    "added": "2026-12-30T08:32:00+01:00"
+  }
+]
