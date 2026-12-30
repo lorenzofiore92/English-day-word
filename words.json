@@ -47,5 +47,14 @@
     "def": "To study previously learned material again in order to prepare for an exam.",
     "ex": "I need to revise all the chapters before Friday's history exam.",
     "added": "2026-12-30T17:34:52+01:00"
+  },
+  {
+    "w": "endurance",
+    "it": "resistenza",
+    "pos": "noun",
+    "ctx": "other",
+    "def": "The ability to keep doing a physical activity for a long time without becoming exhausted.",
+    "ex": "Running a marathon requires great endurance and months of careful training.",
+    "added": "2026-12-30T19:06:31+01:00"
   }
 ]
