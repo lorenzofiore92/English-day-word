@@ -56,5 +56,14 @@
     "def": "The ability to keep doing a physical activity for a long time without becoming exhausted.",
     "ex": "Running a marathon requires great endurance and months of careful training.",
     "added": "2026-12-30T19:06:31+01:00"
+  },
+  {
+    "w": "bandwidth",
+    "it": "banda (larghezza di banda)",
+    "pos": "noun",
+    "ctx": "tech",
+    "def": "The amount of data that can be sent through an internet or network connection in a given time.",
+    "ex": "Streaming high-definition videos on several devices at once can use up a lot of bandwidth.",
+    "added": "2026-12-31T08:32:08+01:00"
   }
 ]
