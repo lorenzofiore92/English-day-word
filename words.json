@@ -101,5 +101,14 @@
     "def": "Made to fit a particular person or purpose exactly, especially clothes that are cut to fit the body closely.",
     "ex": "She prefers tailored suits because they fit her shoulders perfectly.",
     "added": "2026-12-31T13:03:33+01:00"
+  },
+  {
+    "w": "regulation",
+    "it": "regolamento, normativa",
+    "pos": "noun",
+    "ctx": "other",
+    "def": "An official rule or law made by an authority to control how something is done.",
+    "ex": "The new regulation requires all food shops to label their ingredients clearly.",
+    "added": "2026-12-31T16:07:33+01:00"
   }
 ]
