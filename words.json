@@ -119,5 +119,14 @@
     "def": "A possible explanation for something that is tested through research or experiments.",
     "ex": "The scientists tested their hypothesis by running the experiment twice.",
     "added": "2026-12-31T17:35:00+01:00"
+  },
+  {
+    "w": "overcome",
+    "it": "superare",
+    "pos": "verb",
+    "ctx": "other",
+    "def": "To successfully deal with a difficulty or problem and get past it.",
+    "ex": "She managed to overcome her fear of public speaking by practicing every day.",
+    "added": "2026-12-31T19:07:12+01:00"
   }
 ]
