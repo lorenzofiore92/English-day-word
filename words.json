@@ -65,5 +65,14 @@
     "def": "The amount of data that can be sent through an internet or network connection in a given time.",
     "ex": "Streaming high-definition videos on several devices at once can use up a lot of bandwidth.",
     "added": "2026-12-31T08:32:08+01:00"
+  },
+  {
+    "w": "brush up on",
+    "it": "rinfrescare, ripassare (una materia)",
+    "pos": "phrasal",
+    "ctx": "study",
+    "def": "To improve a skill or some knowledge you learned before, by practising or studying it again.",
+    "ex": "I need to brush up on my English grammar before the exam next week.",
+    "added": "2026-12-31T09:15:30+01:00"
   }
 ]
