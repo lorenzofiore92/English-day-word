@@ -110,5 +110,14 @@
     "def": "An official rule or law made by an authority to control how something is done.",
     "ex": "The new regulation requires all food shops to label their ingredients clearly.",
     "added": "2026-12-31T16:07:33+01:00"
+  },
+  {
+    "w": "hypothesis",
+    "it": "ipotesi",
+    "pos": "noun",
+    "ctx": "study",
+    "def": "A possible explanation for something that is tested through research or experiments.",
+    "ex": "The scientists tested their hypothesis by running the experiment twice.",
+    "added": "2026-12-31T17:35:00+01:00"
   }
 ]
