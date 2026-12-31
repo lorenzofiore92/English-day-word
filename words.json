@@ -83,5 +83,14 @@
     "def": "A competition in which many players or teams play a series of matches to find a winner.",
     "ex": "Our local football team reached the final of the regional tournament.",
     "added": "2026-12-31T10:07:10+01:00"
+  },
+  {
+    "w": "rehearse",
+    "it": "provare (uno spettacolo o un brano)",
+    "pos": "verb",
+    "ctx": "other",
+    "def": "To practise a play, piece of music or performance before presenting it to an audience.",
+    "ex": "The band rehearses every Tuesday evening before their summer concert.",
+    "added": "2026-12-31T11:34:57+01:00"
   }
 ]
