@@ -182,5 +182,14 @@
     "def": "Work that students complete during a course, such as essays, projects and assignments, which often counts towards the final grade.",
     "ex": "Her coursework counts for forty percent of the final grade.",
     "added": "2027-01-01T14:31:00+01:00"
+  },
+  {
+    "w": "exhibition",
+    "it": "mostra",
+    "pos": "noun",
+    "ctx": "other",
+    "ex": "The museum is hosting an exhibition of modern photography this spring.",
+    "def": "A public event where works of art or other interesting items are displayed.",
+    "added": "2027-01-01T16:07:42+01:00"
   }
 ]
