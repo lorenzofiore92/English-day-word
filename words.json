@@ -155,5 +155,14 @@
     "def": "A situation in which too many vehicles or people fill a road or area, so that movement becomes slow.",
     "ex": "The city introduced a charge for driving downtown to reduce traffic congestion.",
     "added": "2027-01-01T10:07:00+01:00"
+  },
+  {
+    "w": "overcast",
+    "it": "coperto, nuvoloso",
+    "pos": "adj",
+    "ctx": "daily",
+    "def": "Covered with cloud, so that the sky looks grey and the sun cannot be seen.",
+    "ex": "The sky was overcast all afternoon, so we never saw the sun.",
+    "added": "2027-01-01T11:34:42+01:00"
   }
 ]
