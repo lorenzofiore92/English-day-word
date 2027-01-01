@@ -164,5 +164,14 @@
     "def": "Covered with cloud, so that the sky looks grey and the sun cannot be seen.",
     "ex": "The sky was overcast all afternoon, so we never saw the sun.",
     "added": "2027-01-01T11:34:42+01:00"
+  },
+  {
+    "w": "troubleshoot",
+    "it": "risolvere problemi tecnici, diagnosticare un guasto",
+    "pos": "verb",
+    "ctx": "tech",
+    "def": "To find and fix the cause of a problem with a machine, computer program or system.",
+    "ex": "I spent an hour trying to troubleshoot the printer before calling the technician.",
+    "added": "2027-01-01T13:04:00+01:00"
   }
 ]
