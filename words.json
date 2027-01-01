@@ -173,5 +173,14 @@
     "def": "To find and fix the cause of a problem with a machine, computer program or system.",
     "ex": "I spent an hour trying to troubleshoot the printer before calling the technician.",
     "added": "2027-01-01T13:04:00+01:00"
+  },
+  {
+    "w": "coursework",
+    "it": "lavori e compiti del corso (tesine, progetti, esercitazioni)",
+    "pos": "noun",
+    "ctx": "study",
+    "def": "Work that students complete during a course, such as essays, projects and assignments, which often counts towards the final grade.",
+    "ex": "Her coursework counts for forty percent of the final grade.",
+    "added": "2027-01-01T14:31:00+01:00"
   }
 ]
