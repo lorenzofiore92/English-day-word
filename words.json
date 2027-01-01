@@ -146,5 +146,14 @@
     "def": "To start a journey.",
     "ex": "We set off early in the morning to avoid the traffic on the motorway.",
     "added": "2027-01-01T09:15:40+01:00"
+  },
+  {
+    "w": "congestion",
+    "it": "congestione (del traffico)",
+    "pos": "noun",
+    "ctx": "other",
+    "def": "A situation in which too many vehicles or people fill a road or area, so that movement becomes slow.",
+    "ex": "The city introduced a charge for driving downtown to reduce traffic congestion.",
+    "added": "2027-01-01T10:07:00+01:00"
   }
 ]
