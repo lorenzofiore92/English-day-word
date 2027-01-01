@@ -191,5 +191,14 @@
     "ex": "The museum is hosting an exhibition of modern photography this spring.",
     "def": "A public event where works of art or other interesting items are displayed.",
     "added": "2027-01-01T16:07:42+01:00"
+  },
+  {
+    "w": "renewable",
+    "it": "rinnovabile",
+    "pos": "adj",
+    "ctx": "other",
+    "def": "Describes energy or resources that come from natural sources that are constantly replaced, such as sunlight or wind.",
+    "ex": "The city plans to get most of its electricity from renewable sources by 2030.",
+    "added": "2027-01-01T19:07:09+01:00"
   }
 ]
