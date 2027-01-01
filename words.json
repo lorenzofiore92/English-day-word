@@ -128,5 +128,14 @@
     "def": "To successfully deal with a difficulty or problem and get past it.",
     "ex": "She managed to overcome her fear of public speaking by practicing every day.",
     "added": "2026-12-31T19:07:12+01:00"
+  },
+  {
+    "w": "refund",
+    "it": "rimborso",
+    "pos": "noun",
+    "ctx": "daily",
+    "def": "An amount of money that is paid back to you, for example when you return goods you bought.",
+    "ex": "I asked the shop for a refund because the jacket was damaged.",
+    "added": "2027-01-01T08:32:00+01:00"
   }
 ]
