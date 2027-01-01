@@ -137,5 +137,14 @@
     "def": "An amount of money that is paid back to you, for example when you return goods you bought.",
     "ex": "I asked the shop for a refund because the jacket was damaged.",
     "added": "2027-01-01T08:32:00+01:00"
+  },
+  {
+    "w": "set off",
+    "it": "partire, mettersi in viaggio",
+    "pos": "phrasal",
+    "ctx": "travel",
+    "def": "To start a journey.",
+    "ex": "We set off early in the morning to avoid the traffic on the motorway.",
+    "added": "2027-01-01T09:15:40+01:00"
   }
 ]
