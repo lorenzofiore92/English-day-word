@@ -201,7 +201,7 @@
     "ex": "The city plans to get most of its electricity from renewable sources by 2030.",
     "added": "2027-01-01T19:07:09+01:00"
   },
-{
+  {
     "w": "sell out",
     "it": "esaurirsi",
     "pos": "phrasal",
@@ -218,5 +218,14 @@
     "def": "Able to continue for a long time without causing damage to the environment or using up natural resources.",
     "ex": "Many families are trying to live in a more sustainable way by recycling and saving energy.",
     "added": "2027-01-02T10:07:00+01:00"
+  },
+  {
+    "w": "inequality",
+    "it": "disuguaglianza",
+    "pos": "noun",
+    "ctx": "other",
+    "def": "An unfair situation in which some people have fewer opportunities or less money than others.",
+    "ex": "Rising inequality is a serious concern for many governments today.",
+    "added": "2027-01-02T11:34:48+01:00"
   }
 ]
