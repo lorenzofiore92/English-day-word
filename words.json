@@ -263,5 +263,14 @@
     "def": "Smooth, shiny and stylishly simple in shape or appearance.",
     "ex": "She drove up in a sleek black car.",
     "added": "2027-01-02T17:34:51+01:00"
+  },
+  {
+    "w": "procrastinate",
+    "it": "procrastinare",
+    "pos": "verb",
+    "ctx": "daily",
+    "def": "To delay doing something that you should do, often by doing something less important instead.",
+    "ex": "I always procrastinate when it comes to doing the laundry.",
+    "added": "2027-01-02T19:07:20+01:00"
   }
 ]
