@@ -227,5 +227,14 @@
     "def": "An unfair situation in which some people have fewer opportunities or less money than others.",
     "ex": "Rising inequality is a serious concern for many governments today.",
     "added": "2027-01-02T11:34:48+01:00"
+  },
+  {
+    "w": "legislation",
+    "it": "legislazione",
+    "pos": "noun",
+    "ctx": "other",
+    "def": "A set of laws that are passed by a government or parliament.",
+    "ex": "The government introduced new legislation to protect tenants from sudden rent increases.",
+    "added": "2027-01-02T13:05:00+01:00"
   }
 ]
