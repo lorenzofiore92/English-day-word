@@ -254,5 +254,14 @@
     "def": "To admit, often reluctantly, that something is true after having argued against it.",
     "ex": "I have to concede that your idea works better than mine.",
     "added": "2027-01-02T16:08:00+01:00"
+  },
+  {
+    "w": "sleek",
+    "it": "elegante e lucido",
+    "pos": "adj",
+    "ctx": "daily",
+    "def": "Smooth, shiny and stylishly simple in shape or appearance.",
+    "ex": "She drove up in a sleek black car.",
+    "added": "2027-01-02T17:34:51+01:00"
   }
 ]
