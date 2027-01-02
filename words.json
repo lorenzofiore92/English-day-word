@@ -209,5 +209,14 @@
     "def": "To sell all of a product so that none is left in stock.",
     "ex": "The limited-edition sneakers sold out within minutes of going online.",
     "added": "2027-01-02T09:16:00+01:00"
+  },
+  {
+    "w": "sustainable",
+    "it": "sostenibile",
+    "pos": "adj",
+    "ctx": "other",
+    "def": "Able to continue for a long time without causing damage to the environment or using up natural resources.",
+    "ex": "Many families are trying to live in a more sustainable way by recycling and saving energy.",
+    "added": "2027-01-02T10:07:00+01:00"
   }
 ]
