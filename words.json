@@ -200,5 +200,14 @@
     "def": "Describes energy or resources that come from natural sources that are constantly replaced, such as sunlight or wind.",
     "ex": "The city plans to get most of its electricity from renewable sources by 2030.",
     "added": "2027-01-01T19:07:09+01:00"
+  },
+{
+    "w": "sell out",
+    "it": "esaurirsi",
+    "pos": "phrasal",
+    "ctx": "daily",
+    "def": "To sell all of a product so that none is left in stock.",
+    "ex": "The limited-edition sneakers sold out within minutes of going online.",
+    "added": "2027-01-02T09:16:00+01:00"
   }
 ]
