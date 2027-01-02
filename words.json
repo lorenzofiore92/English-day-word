@@ -245,5 +245,14 @@
     "def": "A sudden important discovery or improvement that helps solve a long-standing problem.",
     "ex": "Scientists announced a major breakthrough in the research on a new vaccine.",
     "added": "2027-01-02T14:31:00+01:00"
+  },
+  {
+    "w": "concede",
+    "it": "ammettere (a malincuore)",
+    "pos": "verb",
+    "ctx": "other",
+    "def": "To admit, often reluctantly, that something is true after having argued against it.",
+    "ex": "I have to concede that your idea works better than mine.",
+    "added": "2027-01-02T16:08:00+01:00"
   }
 ]
